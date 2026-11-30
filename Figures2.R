@@ -1,4 +1,12 @@
-
+result <- desc %>%
+  rename(group = all_of(group)) %>%
+  mutate(
+    outcome = outcome_label,
+    events = ifelse(N == 0, "0", event_fmt(events, N)),
+    PY = ifelse(N == 0, "0", fmt_py(median_FU, Q1, Q3, PY)),
+    IR = ifelse(N == 0, 0, round(IR, 2))
+  ) %>%
+  select(-N)
 
   pval_int = ifelse(is.na(p_int), "", pval_func(p_int))
 
