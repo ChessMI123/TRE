@@ -1,3 +1,34 @@
+fit_int <- coxph(formula_int, data = model_data)
+
+# Global p-value for interaction (Wald test)
+p_int <- emmeans::joint_tests(fit_int) %>%
+  as.data.frame() %>%
+  filter(`model term` %in% c(
+    paste0(group, ":", subgroup),
+    paste0(subgroup, ":", group)
+  )) %>%
+  pull(p.value)
+
+# Subgroup-specific treatment effects
+emm <- emmeans(
+  fit_int,
+  specs = group,
+  by = subgroup
+)
+
+s <- contrast(
+  emm,
+  method = "trt.vs.ctrl",
+  ref = 1,
+  adjust = "none"
+) %>%
+  summary(infer = c(TRUE, TRUE)) %>%
+  as.data.frame()
+
+
+
+
+
 library(dplyr)
 library(survival)
 library(emmeans)
