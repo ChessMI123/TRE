@@ -1,4 +1,57 @@
- %>%
+
+# Helper function for Cox regression
+get_cox <- function(adj_vars = NULL) {
+
+  # Ensure identical observations for interaction test
+  model_vars <- unique(c(time, outcome, group_vars, adj_vars))
+
+  model_data <- data %>%
+    filter(if_all(all_of(model_vars), ~ !is.na(.)))
+
+  # NEW: Check number of observations per subgroup and treatment
+  if (!is.null(subgroup)) {
+
+    check <- model_data %>%
+      group_by(across(all_of(c(subgroup, group))), .drop = FALSE) %>%
+      summarise(N = n(), .groups = "drop")
+
+    if (any(check$N < 2)) {
+
+      return(
+        check %>%
+          rename(
+            subgroup = all_of(subgroup),
+            group = all_of(group)
+          ) %>%
+          select(subgroup, group) %>%
+          mutate(
+            HR = "",
+            pval = "",
+            pval_int = ""
+          )
+      )
+    }
+  }
+
+  # Model without subgroup
+  if (is.null(subgroup)) {
+
+    formula <- reformulate(
+      c(group, adj_vars),
+      response = paste0("Surv(", time, ", ", outcome, ")")
+    )
+
+    fit <- coxph(formula, data = model_data)
+
+    # Continue with your existing code ...
+
+
+
+
+
+
+
+%>%
   mutate(across(where(is.numeric), ~ tidyr::replace_na(., 0)))
 
 # Format events as n/N (%)
