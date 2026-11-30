@@ -1,3 +1,33 @@
+tab2 <- bind_rows(
+  cox_table(data = adsl, outcome = "Major_bleeding", subgroup = "age_group_factor", group = "treatment"),
+  cox_table(data = adsl, outcome = "Major_bleeding", subgroup = "sex", group = "treatment"),
+  cox_table(data = adsl, outcome = "Major_bleeding", subgroup = "ATC_TKI", group = "treatment"),
+  cox_table(data = adsl, outcome = "Major_bleeding", subgroup = "bl_ALL", group = "treatment"),
+  cox_table(data = adsl, outcome = "Major_bleeding", subgroup = "bl_Breast_cancer", group = "treatment"),
+  cox_table(data = adsl, outcome = "Major_bleeding", subgroup = "bl_CML", group = "treatment"),
+  cox_table(data = adsl, outcome = "Major_bleeding", subgroup = "bl_GIST", group = "treatment"),
+  cox_table(data = adsl, outcome = "Major_bleeding", subgroup = "bl_Kidney_cancer", group = "treatment"),
+  cox_table(data = adsl, outcome = "Major_bleeding", subgroup = "bl_Lung_cancer", group = "treatment"),
+  cox_table(data = adsl, outcome = "Major_bleeding", subgroup = "bl_pNET", group = "treatment"),
+  cox_table(data = adsl, outcome = "Major_bleeding", subgroup = "bl_Thyroid_cancer", group = "treatment")
+)
+
+tab3 <- bind_rows(
+  cox_table(data = adsl, outcome = "death", subgroup = "age_group_factor", group = "treatment"),
+  cox_table(data = adsl, outcome = "death", subgroup = "sex", group = "treatment"),
+  cox_table(data = adsl, outcome = "death", subgroup = "ATC_TKI", group = "treatment"),
+  cox_table(data = adsl, outcome = "death", subgroup = "bl_ALL", group = "treatment"),
+  cox_table(data = adsl, outcome = "death", subgroup = "bl_Breast_cancer", group = "treatment"),
+  cox_table(data = adsl, outcome = "death", subgroup = "bl_CML", group = "treatment"),
+  cox_table(data = adsl, outcome = "death", subgroup = "bl_GIST", group = "treatment"),
+  cox_table(data = adsl, outcome = "death", subgroup = "bl_Kidney_cancer", group = "treatment"),
+  cox_table(data = adsl, outcome = "death", subgroup = "bl_Lung_cancer", group = "treatment"),
+  cox_table(data = adsl, outcome = "death", subgroup = "bl_pNET", group = "treatment"),
+  cox_table(data = adsl, outcome = "death", subgroup = "bl_Thyroid_cancer", group = "treatment")
+)
+
+
+
 library(survival)
 library(emmeans)
 
