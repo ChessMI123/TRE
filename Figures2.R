@@ -1,3 +1,69 @@
+# HR over age
+hr_df <- hazard_ratio(times)
+
+png(
+    file.path(projroot, "Output",
+              paste0("Figure_HR_over_time_CVDageyrs_04_02_",
+                     rdat8, ".png")),
+    width = 1600, height = 1200, res = 300
+)
+
+par(mar = c(4.8, 4.1, 4, 1))
+
+plot(
+    NA,
+    xlim = c(15, 70),
+    ylim = c(0.25, 16),
+    log = "y",
+    yaxs = "i",
+    xlab = "",
+    ylab = "Hazard ratio",
+    main = "Cases vs Controls (Cardiovascular disease)",
+    axes = FALSE
+)
+
+mtext("Age (years)", side = 1, line = 1.2)
+
+matshade(
+    hr_df$time,
+    cbind(hr_df$HR, hr_df$lower, hr_df$upper),
+    lwd = 2,
+    col = "#396742",
+    alpha = 0.20
+)
+
+axis(side = 2,
+     at = c(0.25, 0.5, 1, 2, 4, 8, 16),
+     las = 1)
+
+axis(side = 1,
+     at = seq(15, 70, by = 5),
+     line = -1.25)
+
+abline(h = 1, lty = 2)
+
+grid.text(
+    paste0(
+        "*Time interaction was modeled using a natural cubic spline ",
+        "basis with 2 degrees of freedom,\n",
+        "defined by knots at ",
+        paste(round(k, 1), collapse = ", "),
+        " years."
+    ),
+    x = unit(0.05, "npc"),
+    y = unit(0.05, "npc"),
+    just = "left",
+    gp = gpar(fontsize = 8, lineheight = 1)
+)
+
+dev.off()
+
+
+
+
+
+
+
 # Konstantinus method (MACE <-> age, Male)
 adsl <- adsl %>%
     mutate(groups = if_else(group == "controls", 0, 1))
