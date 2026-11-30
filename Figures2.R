@@ -1,3 +1,29 @@
+
+
+  pval_int = ifelse(is.na(p_int), "", pval_func(p_int))
+
+
+# Global p-value for interaction (Wald test)
+p_int <- tryCatch({
+
+  p <- emmeans::joint_tests(fit_int) %>%
+    as.data.frame() %>%
+    filter(`model term` %in% c(
+      paste0(group, ":", subgroup),
+      paste0(subgroup, ":", group)
+    )) %>%
+    pull(p.value)
+
+  if (length(p) == 0) NA_real_ else p[1]
+
+}, error = function(e) NA_real_)
+
+
+
+
+
+
+
 result <- result %>%
   left_join(
     tryCatch(
