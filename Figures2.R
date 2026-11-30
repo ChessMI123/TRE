@@ -1,3 +1,7 @@
+ %>%
+  mutate(across(where(is.numeric), ~ tidyr::replace_na(., 0)))
+
+
 result <- desc %>%
   rename(group = all_of(group)) %>%
   mutate(
