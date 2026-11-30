@@ -1,3 +1,13 @@
+
+
+# Display interaction p-value only in the last row
+result$pval_int[-nrow(result)] <- ""
+
+if (!is.null(adj)) {
+  result$pval_int_adj[-nrow(result)] <- ""
+}
+
+
 ref <- levels(data[[group]])[1]
 
 # Display interaction p-values only for non-reference levels
