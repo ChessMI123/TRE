@@ -1,3 +1,20 @@
+
+# Display interaction p-values only once
+result$pval_int <- c(
+  first(na.omit(result$pval_int), default = NA_character_),
+  rep("", nrow(result) - 1)
+)
+
+if (!is.null(adj)) {
+  result$pval_int_adj <- c(
+    first(na.omit(result$pval_int_adj), default = NA_character_),
+    rep("", nrow(result) - 1)
+  )
+}
+
+
+
+
 outcome_label <- attr(data[[outcome]], "label")
 if (is.null(outcome_label)) outcome_label <- outcome
 
