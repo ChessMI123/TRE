@@ -1,3 +1,36 @@
+library(survival)
+library(emmeans)
+
+adsl$treatment <- relevel(factor(adsl$treatment), ref = "LMWH")
+
+# Major bleeding - unadjusted
+fit1 <- coxph(
+  Surv(Major_bleedingyrs, Major_bleeding) ~ treatment * age_group_factor,
+  data = adsl
+)
+
+# Major bleeding - adjusted
+fit2 <- coxph(
+  Surv(Major_bleedingyrs, Major_bleeding) ~ treatment * age_group_factor +
+    age + sex,
+  data = adsl
+)
+
+# Death - unadjusted
+fit3 <- coxph(
+  Surv(deathyrs, death) ~ treatment * age_group_factor,
+  data = adsl
+)
+
+# Death - adjusted
+fit4 <- coxph(
+  Surv(deathyrs, death) ~ treatment * age_group_factor +
+    age + sex,
+  data = adsl
+)
+
+
+
 fit_int <- coxph(formula_int, data = model_data)
 
 # Global p-value for interaction (Wald test)
