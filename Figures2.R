@@ -1,3 +1,34 @@
+outcome_label <- attr(data[[outcome]], "label")
+if (is.null(outcome_label)) outcome_label <- outcome
+
+# Define subgroup
+if (!is.null(subgroup)) {
+
+  subgroup_label <- attr(data[[subgroup]], "label")
+  if (is.null(subgroup_label)) subgroup_label <- subgroup
+
+  data[[subgroup]] <- factor(data[[subgroup]])
+}
+
+
+
+  result <- result %>%
+    rename(level = subgroup) %>%
+    mutate(subgroup = subgroup_label) %>%
+    arrange(level, group) %>%
+    select(
+      outcome, subgroup, level, group, events, PY, IR,
+      HR, pval, pval_int, everything()
+    )
+
+
+
+
+
+
+
+
+
 tab2 <- bind_rows(
   cox_table(data = adsl, outcome = "Major_bleeding", subgroup = "age_group_factor", group = "treatment"),
   cox_table(data = adsl, outcome = "Major_bleeding", subgroup = "sex", group = "treatment"),
