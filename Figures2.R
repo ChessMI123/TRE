@@ -1,4 +1,4 @@
-# Konstantinus method (CVD <-> age, Male)
+# Konstantinus method (MACE <-> age, Male)
 adsl <- adsl %>%
     mutate(groups = if_else(group == "controls", 0, 1))
 
@@ -6,14 +6,14 @@ adslmale <- adsl %>%
     filter(Kon == 1)
 
 # Prediction grid
-times_male <- seq(min(adslmale$CVD_age_yrs),
-                  max(adslmale$CVD_age_yrs),
+times_male <- seq(min(adslmale$MACE_age_yrs),
+                  max(adslmale$MACE_age_yrs),
                   length.out = 100)
 
 # Define fixed knots based on event times
 spline_df <- 2
 
-knot_times_male <- adslmale$CVD_age_yrs[adslmale$CVD == 1]
+knot_times_male <- adslmale$MACE_age_yrs[adslmale$MACE == 1]
 
 k_male <- quantile(knot_times_male,
                    probs = seq(0, 1, length.out = spline_df + 1))
@@ -23,7 +23,7 @@ k_bound_male <- k_male[c(1, length(k_male))]
 
 # Cox model with time-varying group effect
 fit_spline_model_male <- coxph(
-    Surv(time = CVD_age_yrs, event = CVD) ~
+    Surv(time = MACE_age_yrs, event = MACE) ~
         relevel(factor(groups), ref = "0") + tt(groups),
     data = adslmale,
     tt = function(x, time, ...) {
@@ -61,19 +61,19 @@ hr_df_male <- hazard_ratio_male(times_male)
 
 
 
-# Konstantinus method (CVD <-> age, Female)
+# Konstantinus method (MACE <-> age, Female)
 adslfemale <- adsl %>%
     filter(Kon == 2)
 
 # Prediction grid
-times_female <- seq(min(adslfemale$CVD_age_yrs),
-                    max(adslfemale$CVD_age_yrs),
+times_female <- seq(min(adslfemale$MACE_age_yrs),
+                    max(adslfemale$MACE_age_yrs),
                     length.out = 100)
 
 # Define fixed knots based on event times
 spline_df <- 2
 
-knot_times_female <- adslfemale$CVD_age_yrs[adslfemale$CVD == 1]
+knot_times_female <- adslfemale$MACE_age_yrs[adslfemale$MACE == 1]
 
 k_female <- quantile(knot_times_female,
                      probs = seq(0, 1, length.out = spline_df + 1))
@@ -83,7 +83,7 @@ k_bound_female <- k_female[c(1, length(k_female))]
 
 # Cox model with time-varying group effect
 fit_spline_model_female <- coxph(
-    Surv(time = CVD_age_yrs, event = CVD) ~
+    Surv(time = MACE_age_yrs, event = MACE) ~
         relevel(factor(groups), ref = "0") + tt(groups),
     data = adslfemale,
     tt = function(x, time, ...) {
