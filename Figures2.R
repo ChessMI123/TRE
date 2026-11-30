@@ -1,3 +1,23 @@
+result <- result %>%
+  left_join(
+    tryCatch(
+      get_cox(),
+      error = function(e) {
+        result %>%
+          select(all_of(join_vars)) %>%
+          distinct() %>%
+          mutate(
+            HR = "",
+            pval = "",
+            pval_int = ""
+          )
+      }
+    ),
+    by = join_vars
+  )
+
+
+
 
 
 library(dplyr)
