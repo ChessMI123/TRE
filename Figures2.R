@@ -1,7 +1,14 @@
  %>%
   mutate(across(where(is.numeric), ~ tidyr::replace_na(., 0)))
 
-
+# Format events as n/N (%)
+event_fmt <- function(n, N) {
+  ifelse(
+    N == 0,
+    sprintf("%d/%d", n, N),
+    sprintf("%d/%d (%.1f%%)", n, N, 100 * n / N)
+  )
+}
 result <- desc %>%
   rename(group = all_of(group)) %>%
   mutate(
