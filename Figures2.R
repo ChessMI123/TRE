@@ -1,3 +1,13 @@
+ref <- levels(data[[group]])[1]
+
+# Display interaction p-values only for non-reference levels
+result$pval_int[result$group == ref] <- ""
+
+if (!is.null(adj)) {
+  result$pval_int_adj[result$group == ref] <- ""
+}
+
+
 
 # Display interaction p-values only once
 result$pval_int <- c(
