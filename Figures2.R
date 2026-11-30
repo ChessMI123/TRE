@@ -1,3 +1,235 @@
+library(dplyr)
+library(survival)
+library(emmeans)
+library(broom)
+
+# Cox regression table
+cox_table <- function(
+    data,
+    group,
+    outcome,
+    adj = NULL,
+    ref = "LMWH",
+    subgroup = NULL
+) {
+
+  time <- paste0(outcome, "yrs")
+
+  outcome_label <- attr(data[[outcome]], "label")
+  if (is.null(outcome_label)) outcome_label <- outcome
+
+  # Define reference group
+  data[[group]] <- relevel(factor(data[[group]]), ref = ref)
+
+  # Define subgroup
+  if (!is.null(subgroup)) {
+    data[[subgroup]] <- factor(data[[subgroup]])
+  }
+
+  # Grouping variables
+  group_vars <- c(subgroup, group)
+
+  # Descriptive statistics
+  desc <- data %>%
+    filter(if_all(all_of(c(group_vars, outcome, time)), ~ !is.na(.))) %>%
+    group_by(across(all_of(group_vars))) %>%
+    summarise(
+      N = n(),
+      events = sum(.data[[outcome]]),
+      PY = sum(.data[[time]]),
+      IR = 100 * events / PY,
+      .groups = "drop"
+    )
+
+  # Helper function for Cox regression
+  get_cox <- function(adj_vars = NULL) {
+
+    # Ensure identical observations for interaction test
+    model_vars <- unique(c(time, outcome, group_vars, adj_vars))
+
+    model_data <- data %>%
+      filter(if_all(all_of(model_vars), ~ !is.na(.)))
+
+    # Model without subgroup
+    if (is.null(subgroup)) {
+
+      formula <- reformulate(
+        c(group, adj_vars),
+        response = paste0("Surv(", time, ", ", outcome, ")")
+      )
+
+      fit <- coxph(formula, data = model_data)
+
+      s <- broom::tidy(
+        fit,
+        exponentiate = TRUE,
+        conf.int = TRUE
+      ) %>%
+        filter(term %in% paste0(group, levels(data[[group]])[-1]))
+
+      return(
+        data.frame(
+          group = levels(data[[group]])[-1],
+          HR = fmtci(s$estimate, s$conf.low, s$conf.high),
+          pval = pval_func(s$p.value)
+        )
+      )
+    }
+
+    # Model with interaction
+    formula_int <- reformulate(
+      c(paste0(group, "*", subgroup), adj_vars),
+      response = paste0("Surv(", time, ", ", outcome, ")")
+    )
+
+    fit_int <- coxph(formula_int, data = model_data)
+
+    # Model without interaction
+    formula_main <- reformulate(
+      c(group, subgroup, adj_vars),
+      response = paste0("Surv(", time, ", ", outcome, ")")
+    )
+
+    fit_main <- coxph(formula_main, data = model_data)
+
+    # Global p-value for interaction (likelihood ratio test)
+    p_int <- anova(
+      fit_main,
+      fit_int,
+      test = "Chisq"
+    )[2, "Pr(>|Chi|)"]
+
+    # Subgroup-specific treatment effects
+    emm <- emmeans(
+      fit_int,
+      specs = group,
+      by = subgroup
+    )
+
+    s <- contrast(
+      emm,
+      method = "trt.vs.ctrl",
+      ref = 1,
+      adjust = "none"
+    ) %>%
+      summary(infer = c(TRUE, TRUE)) %>%
+      as.data.frame()
+
+    # Combine subgroup-specific HRs
+    result <- data.frame(
+      subgroup = s[[subgroup]],
+      group = sub(" - .*", "", s$contrast),
+      HR = fmtci(
+        exp(s$estimate),
+        exp(s$asymp.LCL),
+        exp(s$asymp.UCL)
+      ),
+      pval = pval_func(s$p.value),
+      pval_int = pval_func(p_int)
+    )
+
+    return(result)
+  }
+
+  # Descriptive results
+  result <- desc %>%
+    rename(group = all_of(group)) %>%
+    mutate(
+      outcome = outcome_label,
+      events = fmt(events, N),
+      PY = round(PY, 0),
+      IR = round(IR, 2)
+    ) %>%
+    select(-N)
+
+  if (!is.null(subgroup)) {
+    result <- result %>%
+      rename(subgroup = all_of(subgroup))
+  }
+
+  join_vars <- if (is.null(subgroup)) {
+    "group"
+  } else {
+    c("subgroup", "group")
+  }
+
+  # Unadjusted Cox regression
+  result <- result %>%
+    left_join(get_cox(), by = join_vars)
+
+  # Adjusted Cox regression
+  if (!is.null(adj)) {
+
+    s_adj <- get_cox(adj) %>%
+      rename(
+        HR_adj = HR,
+        pval_adj = pval
+      )
+
+    if (!is.null(subgroup)) {
+      s_adj <- s_adj %>%
+        rename(pval_int_adj = pval_int)
+    }
+
+    result <- result %>%
+      left_join(s_adj, by = join_vars)
+  }
+
+  # Arrange columns and rows
+  if (!is.null(subgroup)) {
+
+    result <- result %>%
+      arrange(subgroup, group) %>%
+      select(
+        outcome, subgroup, group, events, PY, IR,
+        HR, pval, pval_int, everything()
+      )
+
+    # Display interaction p-values only once
+    result$pval_int[-1] <- ""
+
+    if (!is.null(adj)) {
+      result$pval_int_adj[-1] <- ""
+    }
+
+  } else {
+
+    result <- result %>%
+      arrange(group) %>%
+      select(
+        outcome, group, events, PY, IR,
+        HR, pval, everything()
+      )
+  }
+
+  # Replace missing results with empty strings
+  result <- result %>%
+    mutate(
+      across(
+        any_of(c(
+          "HR", "pval", "pval_int",
+          "HR_adj", "pval_adj", "pval_int_adj"
+        )),
+        ~ coalesce(as.character(.), "")
+      )
+    )
+
+  return(as.data.frame(result))
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 library(dplyr)
 library(survival)
