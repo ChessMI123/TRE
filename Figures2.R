@@ -2,6 +2,146 @@ library(dplyr)
 library(tidyr)
 library(ggplot2)
 
+# ---- 1. Load data -----------------------------------------------------------
+
+load(file.path(res, "adsl.RData"))
+
+FAS <- adsl %>%
+  filter(FAS == 1)
+
+# ---- 2. Prepare events ------------------------------------------------------
+
+events <- FAS %>%
+  select(
+    LopNr,
+    INDATUM_VTE,
+    START_TKI,
+    END_TKI,
+    START_AC,
+    deathdt
+  ) %>%
+  pivot_longer(
+    cols = -LopNr,
+    names_to = "event",
+    values_to = "date"
+  ) %>%
+  filter(!is.na(date))
+
+# ---- 3. Define plotting function --------------------------------------------
+
+plot_timeline <- function(ids) {
+
+  ggplot(
+    FAS %>% filter(LopNr %in% ids),
+    aes(y = factor(LopNr))
+  ) +
+    geom_segment(
+      aes(
+        x = START_TKI,
+        xend = END_TKI,
+        yend = factor(LopNr)
+      ),
+      linewidth = 3,
+      colour = "grey70"
+    ) +
+    geom_point(
+      data = events %>% filter(LopNr %in% ids),
+      aes(x = date, colour = event, shape = event),
+      size = 3
+    ) +
+    scale_colour_manual(
+      values = c(
+        INDATUM_VTE = "orange",
+        START_TKI   = "darkgreen",
+        END_TKI     = "darkgreen",
+        START_AC    = "blue",
+        deathdt     = "red"
+      ),
+      breaks = c(
+        "INDATUM_VTE", "START_TKI", "END_TKI",
+        "START_AC", "deathdt"
+      )
+    ) +
+    scale_shape_manual(
+      values = c(
+        INDATUM_VTE = 17,
+        START_TKI   = 16,
+        END_TKI     = 15,
+        START_AC    = 18,
+        deathdt     = 4
+      ),
+      breaks = c(
+        "INDATUM_VTE", "START_TKI", "END_TKI",
+        "START_AC", "deathdt"
+      )
+    ) +
+    scale_x_date(
+      date_breaks = "6 months",
+      date_labels = "%Y-%m",
+      limits = range(events$date, na.rm = TRUE)
+    ) +
+    labs(
+      x = "Date",
+      y = "LopNr",
+      colour = "Event",
+      shape = "Event"
+    ) +
+    theme_bw() +
+    theme(
+      legend.position = "bottom",
+      panel.grid.minor = element_blank(),
+      axis.text.y = element_text(size = 8),
+      axis.text.x = element_text(
+        angle = 45,
+        hjust = 1
+      )
+    )
+}
+
+# ---- 4. Split patients ------------------------------------------------------
+
+ids <- sort(unique(FAS$LopNr))
+
+p1 <- plot_timeline(ids[1:150])
+p2 <- plot_timeline(ids[151:313])
+
+# ---- 5. Save figures --------------------------------------------------------
+
+ggsave(
+  paste0(
+    "/safe/data/APNC/SCARLET Riskfactors/Output/Timeline_01_",
+    format(Sys.Date(), "%Y-%m-%d"),
+    ".png"
+  ),
+  plot = p1,
+  width = 14,
+  height = 40,
+  dpi = 600,
+  bg = "white"
+)
+
+ggsave(
+  paste0(
+    "/safe/data/APNC/SCARLET Riskfactors/Output/Timeline_02_",
+    format(Sys.Date(), "%Y-%m-%d"),
+    ".png"
+  ),
+  plot = p2,
+  width = 14,
+  height = 45,
+  dpi = 600,
+  bg = "white"
+)
+
+
+
+
+
+
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
 load(file.path(res, "adsl.RData"))
 
 FAS <- adsl %>% filter(FAS == 1)
