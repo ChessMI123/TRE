@@ -1,3 +1,117 @@
+
+################################################################
+################################################################
+#### Figure 2. Forest plot                                  ####
+################################################################
+################################################################
+
+T3 <- read_sas(paste0(projroot, "Data/Results/t3_1.sas7bdat")) %>%
+  mutate(
+    group = paste0("   ", str_to_sentence(group)),
+    evn = str_replace_all(evn, "&n", " ")
+  )
+
+header_rows <- tibble(
+  s = c(0.5, 1.5, 2.5),
+  group = c("Hypertension", "Diabetes", "Dyslipidemia"),
+  Interaction = c(0.31, 0.05, 0.001)
+)
+
+forest_data <- bind_rows(header_rows, T3) %>% 
+  arrange(s)
+
+
+p <- forestplot(
+  x = forest_data[, c("group", "evn", "stat", "AER", "RR")],
+  labeltext = as.matrix(forest_data[, c("group", "evn", "stat", "AER", "RR")]),
+  align = rep("l", 6),
+  mean = cbind(forest_data$RRest),
+  lower = cbind(forest_data$RRlower),
+  upper = cbind(forest_data$RRupper),
+  zero = 1,
+  ci.vertices = TRUE,
+  ci.vertices.height = 0.1,
+  boxsize = 0.15,
+  mar = unit(c(3, 8, 8, 8), "mm"),
+  xlab = "Risk ratio (RR)",
+  colgap = unit(4, "mm"),
+  graphwidth = unit(45, "mm"),
+  rowgap = unit(1, "mm"),
+  clip = c(1, 3),
+  xticks = c(1.0, 2.0, 3.0),
+
+  hrzl_lines = list(
+    "3"  = gpar(lwd = 40, lineend = "butt", columns = 1:6, col = "#EFEFEF"),
+    "4"  = gpar(lwd = 50, lineend = "butt", columns = 1:6, col = "#EFEFEF"),
+    "9"  = gpar(lwd = 42, lineend = "butt", columns = 1:6, col = "#EFEFEF"),
+    "10" = gpar(lwd = 45, lineend = "butt", columns = 1:6, col = "#EFEFEF")
+  ),
+
+  col = fpColors(box = "black", lines = "black"),
+
+  txt_gp = fpTxtGp(
+    xlab = gpar(fontface = "bold", fontsize = 14),
+    ticks = gpar(fontface = "bold", fontsize = 11),
+    label = gpar(fontsize = 9),
+    title = gpar(fontsize = 11, lineheight = 0.1)
+  )
+
+) %>%
+  fp_add_header(
+    group = c("Exposure"),
+    evn = c("n/N (%) events"),
+    stat = c("n/PY Rates"),
+    AER = c("AER (95% CI)"),
+    RR = c("RR (95% CI)")
+  )
+
+p
+
+
+png(
+  file.path(
+    projroot,
+    "Output/",
+    paste0("Figure_03_01_", format(Sys.Date(), "%Y-%m-%d"), ".png", sep = "")
+  ),
+  width = 7.5,
+  height = 3.5,
+  units = "in",
+  res = 300
+)
+
+p
+
+dev.off()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 theme(
   legend.position = "bottom",
   panel.grid.minor = element_blank(),
