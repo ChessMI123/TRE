@@ -1,3 +1,24 @@
+
+hrzl_lines = list(
+  "3"  = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF"),
+  "8"  = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF"),
+  "13" = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF"),
+  "18" = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF"),
+  "23" = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF"),
+  "28" = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF"),
+  "33" = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF"),
+  "38" = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF"),
+  "43" = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF"),
+  "48" = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF"),
+  "52" = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF"),
+  "56" = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF"),
+  "60" = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF"),
+  "65" = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF")
+),
+
+
+
+
 library(dplyr)
 library(forestplot)
 library(grid)
