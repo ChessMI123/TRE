@@ -1,3 +1,25 @@
+
+) %>%
+  fp_add_header(
+    level    = "Subgroup",
+    group    = "Exposure",
+    events   = "n/N (%) events",
+    PY       = "Follow-up time",
+    IR       = "IR",
+    HR       = "HR (95% CI)",
+    pval_int = expression(bold("Interaction p-value"))
+  ) %>%
+  fp_decorate_graph(
+    top = grid::textGrob(
+      "Hazard ratio (95% CI)",
+      gp = gpar(fontface = "bold", fontsize = 9)
+    )
+  )
+
+p
+
+
+
 txt_gp = fpTxtGp(
   xlab  = gpar(fontface = "bold", fontsize = 14),
   ticks = gpar(fontface = "bold", fontsize = 11),
