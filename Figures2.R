@@ -1,3 +1,29 @@
+# Insert subgroup headings
+forest_data <- T3 %>%
+  mutate(subgroup = factor(subgroup, levels = unique(subgroup))) %>%
+  group_by(subgroup) %>%
+  group_modify(~ bind_rows(
+    tibble(
+      level = as.character(.y$subgroup),
+      header = TRUE,
+      pval_int = as.character(last(.x$pval_int))
+    ),
+    .x %>% mutate(
+      header = FALSE,
+      pval_int = ""
+    )
+  )) %>%
+  ungroup() %>%
+  mutate(
+    level = ifelse(
+      !header & group == "DOAC", "", level
+    )
+  )
+
+
+
+
+
 ) %>%
   fp_add_header(
     level    = c("Subgroup"),
