@@ -1,3 +1,18 @@
+) %>%
+  fp_add_header(
+    level    = c("Subgroup"),
+    group    = c("Exposure"),
+    events   = c("n/N (%) events"),
+    PY       = c("Follow-up time"),
+    IR       = c("IR"),
+    HR       = c("HR (95% CI)"),
+    pval_int = c("P for interaction")
+  )
+
+
+
+
+
 hrzl_lines = list(
   "3"  = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF"),
   "8"  = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF"),
