@@ -1,4 +1,15 @@
 
+
+seekViewport("axis")
+
+grid.text(
+  "Hazard ratio (95% CI)",
+  x = unit(0.5, "npc"),
+  y = unit(1, "npc") + unit(2, "mm"),
+  gp = gpar(fontface = "bold", fontsize = 9)
+)
+
+upViewport(0)
 grid.text(
   "Hazard ratio (95% CI)",
   x = unit(0.85, "npc"),
