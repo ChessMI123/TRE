@@ -1,4 +1,16 @@
 
+grid.text(
+  "Hazard ratio (95% CI)",
+  x = unit(0.85, "npc"),
+  y = unit(0.98, "npc"),
+  gp = gpar(fontface = "bold", fontsize = 9)
+)
+
+
+
+
+
+
 ) %>%
   fp_add_header(
     level    = "Subgroup",
