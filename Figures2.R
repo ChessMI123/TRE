@@ -1,3 +1,19 @@
+txt_gp = fpTxtGp(
+  xlab  = gpar(fontface = "bold", fontsize = 14),
+  ticks = gpar(fontface = "bold", fontsize = 11),
+  label = gpar(fontsize = 9),
+
+  summary = c(
+    rep(list(gpar(fontface = "bold", fontsize = 9)), 6),
+    list(gpar(fontface = "plain", fontsize = 9))
+  ),
+
+  title = gpar(fontsize = 11)
+)
+
+
+
+
 # Insert subgroup headings
 forest_data <- T3 %>%
   mutate(subgroup = factor(subgroup, levels = unique(subgroup))) %>%
