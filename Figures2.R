@@ -1,3 +1,67 @@
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+load(file.path(res, "adsl.RData"))
+
+FAS <- adsl %>% filter(FAS == 1)
+
+events <- FAS %>%
+  select(LopNr, INDATUM_VTE, START_TKI, END_TKI, START_AC, deathdt) %>%
+  pivot_longer(
+    cols = -LopNr,
+    names_to = "event",
+    values_to = "date"
+  ) %>%
+  filter(!is.na(date))
+
+ggplot(FAS, aes(y = factor(LopNr))) +
+  geom_segment(
+    aes(x = START_TKI, xend = END_TKI,
+        yend = factor(LopNr)),
+    linewidth = 3,
+    colour = "grey70"
+  ) +
+  geom_point(
+    data = events,
+    aes(x = date, colour = event, shape = event),
+    size = 3
+  ) +
+  scale_colour_manual(
+    values = c(
+      INDATUM_VTE = "orange",
+      START_TKI   = "darkgreen",
+      END_TKI     = "darkgreen",
+      START_AC    = "blue",
+      deathdt     = "red"
+    )
+  ) +
+  scale_shape_manual(
+    values = c(
+      INDATUM_VTE = 17,
+      START_TKI   = 16,
+      END_TKI     = 15,
+      START_AC    = 18,
+      deathdt     = 4
+    )
+  ) +
+  scale_x_date(date_breaks = "6 months",
+               date_labels = "%Y-%m") +
+  labs(
+    x = "Date",
+    y = "LopNr",
+    colour = "Event",
+    shape = "Event"
+  ) +
+  theme_bw() +
+  theme(
+    legend.position = "bottom",
+    panel.grid.minor = element_blank()
+  )
+
+
+
+
 # HR over age
 hr_df <- hazard_ratio(times)
 
