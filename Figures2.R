@@ -1,3 +1,35 @@
+theme(
+  legend.position = "bottom",
+  panel.grid.minor = element_blank(),
+  axis.text.y = element_blank(),
+  axis.ticks.y = element_blank(),
+  axis.title.y = element_blank(),
+  axis.text.x = element_text(
+    angle = 45,
+    hjust = 1
+  )
+)
+
+# ---- 4. Plot all patients --------------------------------------------------
+
+ids <- sort(unique(FAS$LopNr))
+
+p1 <- plot_timeline(ids)
+
+# ---- 5. Save figure --------------------------------------------------------
+
+ggsave(
+  file.path(dataroot, "Output/Timeline_01.png"),
+  plot = p1,
+  width = 14,
+  height = 80,
+  dpi = 300,
+  bg = "white",
+  limitsize = FALSE
+)
+
+
+
 library(dplyr)
 library(tidyr)
 library(ggplot2)
