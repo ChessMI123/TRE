@@ -1,3 +1,28 @@
+hrzl_lines = list(
+  "3"  = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF"),
+  "8"  = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF"),
+
+  # TKI
+  "13" = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF"),
+  "17" = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF"),
+  "21" = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF"),
+  "25" = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF"),
+
+  # Cancer subgroups
+  "30" = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF"),
+  "35" = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF"),
+  "40" = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF"),
+  "45" = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF"),
+  "50" = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF"),
+  "55" = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF"),
+  "60" = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF"),
+  "65" = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF")
+),
+
+
+
+
+
 p <- forestplot(
   labeltext = as.matrix(
     forest_data[, c("level", "group", "events",
