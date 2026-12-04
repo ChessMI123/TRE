@@ -1,3 +1,53 @@
+p <- forestplot(
+  labeltext = as.matrix(
+    forest_data[, c("level", "group", "events",
+                    "PY", "IR", "HR", "pval_int")]
+  ),
+
+  align = rep("l", 7),
+
+  mean  = cbind(forest_data$mean),
+  lower = cbind(forest_data$lower),
+  upper = cbind(forest_data$upper),
+
+  is.summary = forest_data$header,
+
+  zero = 1,
+  ci.vertices = TRUE,
+  ci.vertices.height = 0.1,
+  boxsize = 0.15,
+
+  mar = unit(c(3, 8, 8, 8), "mm"),
+  xlab = "Hazard ratio (HR)",
+  colgap = unit(4, "mm"),
+  graphwidth = unit(45, "mm"),
+  rowgap = unit(1, "mm"),
+
+  graph.pos = 7,
+
+  xlog = TRUE,
+  clip = c(0.1, 10),
+  xticks = c(0.1, 0.25, 0.5, 1, 2, 4, 10),
+
+  col = fpColors(
+    box = "black",
+    lines = "black",
+    zero = "grey50"
+  )
+) %>%
+  fp_set_zebra_style(
+    "#EFEFEF",
+    "#EFEFEF",
+    "#FFFFFF",
+    "#FFFFFF",
+    ignore_subheaders = TRUE
+  )
+
+print(p)
+
+
+
+
 
 hrzl_lines = list(
   "3"  = gpar(lwd = 40, lineend = "butt", columns = 1:8, col = "#EFEFEF"),
