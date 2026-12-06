@@ -1,3 +1,30 @@
+# Grouping variables
+group_vars <- c(subgroup, group)
+
+# Descriptive statistics
+desc <- data %>%
+  filter(if_all(all_of(c(group_vars, outcome, time)), ~ !is.na(.))) %>%
+  group_by(across(all_of(group_vars)), .drop = FALSE) %>%
+  summarise(
+    N = sum(!is.na(.data[[outcome]])),
+    events = sum(.data[[outcome]], na.rm = TRUE),
+    median_FU = median(.data[[time]], na.rm = TRUE),
+    Q1 = quantile(.data[[time]], 0.25, na.rm = TRUE),
+    Q3 = quantile(.data[[time]], 0.75, na.rm = TRUE),
+    PY = sum(.data[[time]], na.rm = TRUE),
+    IR = ifelse(PY > 0, 100 * events / PY, NA_real_),
+    IR_lower = ifelse(PY > 0,
+                      100 * qchisq(0.025, 2 * events) / (2 * PY),
+                      NA_real_),
+    IR_upper = ifelse(PY > 0,
+                      100 * qchisq(0.975, 2 * (events + 1)) / (2 * PY),
+                      NA_real_),
+    .groups = "drop"
+  ) %>%
+  mutate(across(where(is.numeric), ~ tidyr::replace_na(., 0)))
+
+
+
 
 
 seekViewport("axis")
