@@ -1,3 +1,17 @@
+check_switchback <- Pop %>%
+  filter(!is.na(switch)) %>%
+  select(LopNr, treatment, switch, START_AC2, END_AC2) %>%
+  inner_join(
+    AC %>% select(LopNr, EDATUM_AC, treatment_AC = treatment),
+    by = "LopNr"
+  ) %>%
+  filter(EDATUM_AC > switch, treatment_AC == treatment) %>%
+  arrange(LopNr, EDATUM_AC)
+
+
+
+
+
 switch_dat <- adsl6 %>%
   filter(cens == switch, cens2 > cens) %>%
   mutate(
