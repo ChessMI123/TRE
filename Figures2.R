@@ -1,3 +1,73 @@
+library(survival)
+
+# Major bleeding ----------------------------------------------------------
+
+cox_bleeding <- coxph(
+  Surv(Major_bleedingmths, Major_bleeding) ~ treatment,
+  data = FAS
+)
+
+cox_bleeding_adj <- coxph(
+  Surv(Major_bleedingmths, Major_bleeding) ~ treatment + age + sex,
+  data = FAS
+)
+
+summary(cox_bleeding)
+summary(cox_bleeding_adj)
+
+
+# Death -------------------------------------------------------------------
+
+cox_death <- coxph(
+  Surv(deathmths, death) ~ treatment,
+  data = FAS
+)
+
+cox_death_adj <- coxph(
+  Surv(deathmths, death) ~ treatment + age + sex,
+  data = FAS
+)
+
+summary(cox_death)
+summary(cox_death_adj)
+
+
+# VTE ---------------------------------------------------------------------
+
+cox_VTE <- coxph(
+  Surv(VTEmths, VTE) ~ treatment,
+  data = FAS
+)
+
+cox_VTE_adj <- coxph(
+  Surv(VTEmths, VTE) ~ treatment + age + sex,
+  data = FAS
+)
+
+summary(cox_VTE)
+summary(cox_VTE_adj)
+
+
+# Arterial thrombosis -----------------------------------------------------
+
+cox_arterial <- coxph(
+  Surv(Arterial_thrombosismths, Arterial_thrombosis) ~ treatment,
+  data = FAS
+)
+
+cox_arterial_adj <- coxph(
+  Surv(Arterial_thrombosismths, Arterial_thrombosis) ~ treatment + age + sex,
+  data = FAS
+)
+
+summary(cox_arterial)
+summary(cox_arterial_adj)
+
+
+
+
+
+
 look <- adsl %>%
   select(LopNr, baseline, EDATUM_AC, EDATUM_TKI, INDATUM_VTE, treatment) %>%
   inner_join(
