@@ -1,3 +1,117 @@
+
+library(survival)
+library(emmeans)
+library(dplyr)
+
+# Age group
+fit_age <- coxph(
+  Surv(deathmths, death) ~ treatment * age_group_factor,
+  data = FAS
+)
+
+# Sex
+fit_sex <- coxph(
+  Surv(deathmths, death) ~ treatment * sex,
+  data = FAS
+)
+
+# ATC TKI
+fit_TKI <- coxph(
+  Surv(deathmths, death) ~ treatment * ATC_TKI,
+  data = FAS
+)
+
+# Acute lymphoblastic leukemia
+fit_ALL <- coxph(
+  Surv(deathmths, death) ~ treatment * bl_ALL,
+  data = FAS
+)
+
+# Breast cancer
+fit_Breast <- coxph(
+  Surv(deathmths, death) ~ treatment * bl_Breast_cancer,
+  data = FAS
+)
+
+# Chronic myeloid leukemia
+fit_CML <- coxph(
+  Surv(deathmths, death) ~ treatment * bl_CML,
+  data = FAS
+)
+
+# Gastrointestinal stromal tumor
+fit_GIST <- coxph(
+  Surv(deathmths, death) ~ treatment * bl_GIST,
+  data = FAS
+)
+
+# Kidney cancer
+fit_Kidney <- coxph(
+  Surv(deathmths, death) ~ treatment * bl_Kidney_cancer,
+  data = FAS
+)
+
+# Lung cancer
+fit_Lung <- coxph(
+  Surv(deathmths, death) ~ treatment * bl_Lung_cancer,
+  data = FAS
+)
+
+# Pancreatic neuroendocrine tumor
+fit_pNET <- coxph(
+  Surv(deathmths, death) ~ treatment * bl_pNET,
+  data = FAS
+)
+
+# Thyroid cancer
+fit_Thyroid <- coxph(
+  Surv(deathmths, death) ~ treatment * bl_Thyroid_cancer,
+  data = FAS
+)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 library(survival)
 
 # Major bleeding ----------------------------------------------------------
