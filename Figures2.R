@@ -1,3 +1,35 @@
+
+treatment_periods_AC <- function(data) {
+
+  data %>%
+    filter(!is.na(EDATUM), !is.na(days_supply), days_supply > 0) %>%
+    mutate(prophylactic = coalesce(prophylactic, 0)) %>%
+    arrange(LopNr, EDATUM) %>%
+    group_by(LopNr) %>%
+    mutate(
+      previous_end = as.Date(lag(cummax(as.numeric(supply_end))), origin = "1970-01-01"),
+      new_episode = if_else(
+        is.na(previous_end) | EDATUM > previous_end + 35,
+        1L, 0L
+      ),
+      episode = cumsum(new_episode)
+    ) %>%
+    group_by(LopNr, episode) %>%
+    filter(cummax(prophylactic == 0) == 1) %>%
+    mutate(
+      START_AC = min(EDATUM),
+      END_AC = max(supply_end)
+    ) %>%
+    ungroup()
+}
+
+
+
+
+
+
+
+
 # Add switching date
 Pop <- Pop %>%
   left_join(
