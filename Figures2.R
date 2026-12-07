@@ -1,3 +1,13 @@
+look <- adsl %>%
+  select(LopNr, baseline, EDATUM_AC, EDATUM_TKI, INDATUM_VTE, treatment) %>%
+  inner_join(
+    open_dataset(file.path(der, "EVENTS_Major_bleeding.parquet")) %>%
+      collect(),
+    by = "LopNr"
+  )
+
+
+
 # Grouping variables
 group_vars <- c(subgroup, group)
 
