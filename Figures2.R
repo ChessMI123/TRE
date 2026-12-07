@@ -1,3 +1,31 @@
+switch_dat <- adsl6 %>%
+  filter(cens == switch, cens2 > cens) %>%
+  mutate(
+    subsequent_death = as.integer(
+      !is.na(deathdt) & deathdt > cens & deathdt <= cens2
+    ),
+
+    subsequent_bleeding = as.integer(
+      !is.na(Major_bleeding_date) &
+        Major_bleeding_date > cens &
+        Major_bleeding_date <= cens2
+    )
+  )
+switch_summary <- switch_dat %>%
+  group_by(group) %>%
+  summarise(
+    N = n(),
+
+    Death_n = sum(subsequent_death),
+    Death_pct = 100 * Death_n / N,
+
+    Bleeding_n = sum(subsequent_bleeding),
+    Bleeding_pct = 100 * Bleeding_n / N,
+
+    .groups = "drop"
+  )
+
+
 
 library(survival)
 library(emmeans)
