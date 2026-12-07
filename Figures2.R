@@ -1,3 +1,22 @@
+# Add switching date
+Pop <- Pop %>%
+  left_join(
+    Pop %>%
+      select(LopNr, baseline, treatment) %>%
+      inner_join(AC %>% select(LopNr, EDATUM_AC, treatment_AC = treatment, START_AC2 = START_AC, END_AC2 = END_AC, ATC, styrknum), by = "LopNr") %>%
+      filter(EDATUM_AC > baseline, treatment_AC != treatment) %>%
+      filter(!(ATC == "B01AB04" & styrknum == 5000) | is.na(ATC) | is.na(styrknum)) %>%
+      group_by(LopNr) %>%
+      slice_min(EDATUM_AC, n=1, with_ties=FALSE) %>%
+      ungroup() %>%
+      transmute(LopNr, switch=EDATUM_AC, START_AC2, END_AC2),
+    by = "LopNr"
+  )
+
+
+
+
+
 check_switchback <- Pop %>%
   filter(!is.na(switch)) %>%
   select(LopNr, treatment, switch, START_AC2, END_AC2) %>%
