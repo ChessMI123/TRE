@@ -1,3 +1,56 @@
+library(dplyr)
+library(lubridate)
+
+prophylactic_prior <- bind_rows(
+  DOAC %>% mutate(treatment = "DOAC"),
+  LMWH %>% mutate(treatment = "LMWH")
+) %>%
+  select(LopNr, treatment, EDATUM, prophylactic) %>%
+  inner_join(
+    FAS %>% select(LopNr, treatment, baseline),
+    by = c("LopNr", "treatment")
+  ) %>%
+  filter(
+    prophylactic == 1,
+    EDATUM >= baseline %m-% months(3),
+    EDATUM < baseline
+  ) %>%
+  distinct(LopNr, treatment) %>%
+  mutate(prophylactic_prior = 1L)
+
+FAS_dosage <- FAS %>%
+  left_join(
+    prophylactic_prior,
+    by = c("LopNr", "treatment")
+  ) %>%
+  mutate(
+    prophylactic_prior = coalesce(prophylactic_prior, 0L)
+  )
+
+dosage_summary <- FAS_dosage %>%
+  group_by(treatment) %>%
+  summarise(
+    N = n(),
+
+    Prophylactic_prior = event_fmt(
+      sum(prophylactic_prior == 1), N
+    ),
+
+    No_prophylactic_prior = event_fmt(
+      sum(prophylactic_prior == 0), N
+    ),
+
+    .groups = "drop"
+  )
+
+dosage_summary
+
+
+
+
+
+
+
 switch_dat <- FAS %>%
   filter(cens == switch, cens2 > cens) %>%
   mutate(
