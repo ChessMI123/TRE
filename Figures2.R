@@ -1,3 +1,24 @@
+prophylactic_prior <-
+  DOAC %>%
+  mutate(treatment = "DOAC") %>%
+  select(LopNr, treatment, EDATUM, prophylactic) %>%
+  inner_join(
+    FAS %>%
+      filter(Major_bleeding == 1) %>%
+      select(LopNr, INDATUM_Major_bleeding),
+    by = "LopNr"
+  ) %>%
+  filter(
+    prophylactic == 1,
+    EDATUM < INDATUM_Major_bleeding
+  )
+
+
+
+
+
+
+
 library(dplyr)
 library(lubridate)
 
