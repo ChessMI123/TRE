@@ -1,3 +1,43 @@
+p <- ggplot(
+  cif,
+  aes(x = time, y = cif, colour = grp)
+) +
+  geom_step(linewidth = 0.8) +
+  scale_x_continuous(
+    limits = c(0, 15),
+    breaks = c(0:6, 12:15),
+    expand = expansion(mult = c(0.01, 0.02)),
+    oob = scales::oob_keep
+  ) +
+  scale_y_continuous(
+    limits = c(0, 0.10),
+    breaks = seq(0, 0.10, by = 0.02),
+    labels = scales::label_percent(accuracy = 1),
+    oob = scales::oob_keep
+  ) +
+  scale_x_break(
+    c(6, 12),
+    scales = "fixed",
+    space = 0.15
+  ) +
+  scale_colour_manual(values = grp_colours) +
+  labs(
+    x = "Months",
+    y = "Cumulative incidence of major bleeding"
+  ) +
+  theme_fig +
+  theme(
+    legend.position = "none",
+    axis.text.x.top = element_blank(),
+    axis.ticks.x.top = element_blank(),
+    plot.margin = margin(5.5, 5.5, 5.5, 30)
+  )
+
+print(p)
+
+
+
+
 install.packages("ggbreak")
 library(ggbreak)
 
