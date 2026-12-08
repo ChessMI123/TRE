@@ -1,3 +1,25 @@
+install.packages("ggbreak")
+library(ggbreak)
+
+
+ticks <- c(0:6, 12:15)
+
+p <- p +
+  scale_x_break(
+    c(6, 12),
+    scales = "fixed",
+    space = 0.15
+  )
+
+risk_plot <- risk_plot +
+  scale_x_break(
+    c(6, 12),
+    scales = "fixed",
+    space = 0.15
+  )
+
+
+
 
 # ---- Number-at-risk table ---------------------------------------------------
 
