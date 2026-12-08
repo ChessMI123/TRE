@@ -1,3 +1,144 @@
+library(dplyr)
+library(cmprsk)
+
+load(file.path(res, "adsl.RData"))
+
+FAS <- adsl %>%
+  filter(excl == 0) %>%
+  mutate(
+    Major_bleedingcomprisk = case_when(
+      Major_bleeding == 1 & INDATUM_Major_bleeding <= cens ~ 1L,
+      !is.na(deathdt) & deathdt <= cens ~ 2L,
+      TRUE ~ 0L
+    ),
+    Major_bleedingcompriskmonths = Major_bleedingmonths,
+    treatment = factor(treatment, levels = c("LMWH", "DOAC"))
+  )
+
+# Estimate cumulative incidence
+cif <- cuminc(
+  ftime = FAS$Major_bleedingcompriskmonths,
+  fstatus = FAS$Major_bleedingcomprisk,
+  group = FAS$treatment,
+  cencode = 0
+)
+
+# Extract major bleeding curves
+cif_bleeding <- cif[grep(" 1$", names(cif))]
+
+# Colours
+cols <- c("#5c6bc3", "#930a21")
+
+# Time points for number at risk
+times <- 0:4
+
+# Calculate number at risk
+at_risk <- FAS %>%
+  group_by(treatment) %>%
+  summarise(
+    across(
+      Major_bleedingcompriskmonths,
+      list(
+        m0 = ~sum(.x >= 0, na.rm = TRUE),
+        m1 = ~sum(.x >= 1, na.rm = TRUE),
+        m2 = ~sum(.x >= 2, na.rm = TRUE),
+        m3 = ~sum(.x >= 3, na.rm = TRUE),
+        m4 = ~sum(.x >= 4, na.rm = TRUE)
+      ),
+      .names = "{.fn}"
+    ),
+    .groups = "drop"
+  )
+
+# Plot
+par(mar = c(8, 4.5, 2, 1))
+
+plot(
+  cif_bleeding,
+  xlim = c(0, 4),
+  ylim = c(0, 0.10),
+  xlab = "",
+  ylab = "Cumulative incidence of major bleeding",
+  col = cols,
+  lty = 1,
+  lwd = 2,
+  xaxt = "n",
+  yaxt = "n",
+  xaxs = "i",
+  yaxs = "i",
+  curvlab = c("LMWH", "DOAC"),
+  bty = "l"
+)
+
+# Axes
+axis(1, at = times)
+
+axis(
+  2,
+  at = seq(0, 0.10, 0.02),
+  labels = paste0(seq(0, 10, 2), "%"),
+  las = 1
+)
+
+mtext("Months", side = 1, line = 2)
+
+# Number at risk
+mtext(
+  "Number at risk",
+  side = 1, line = 3.5,
+  adj = 0, font = 2
+)
+
+for (i in seq_len(nrow(at_risk))) {
+
+  mtext(
+    as.character(at_risk$treatment[i]),
+    side = 1,
+    line = 3.5 + i,
+    at = -0.25,
+    adj = 1,
+    col = cols[i],
+    cex = 0.85
+  )
+
+  mtext(
+    as.character(unlist(at_risk[i, -1])),
+    side = 1,
+    line = 3.5 + i,
+    at = times,
+    col = cols[i],
+    cex = 0.85
+  )
+}
+
+# Display number at risk
+at_risk
+
+# Gray's test
+cif$Tests
+
+# P-value for major bleeding
+cif$Tests["1", "pv"]
+
+# Cumulative incidence (%) at 1, 2, 3 and 4 months
+timepoints(cif_bleeding, times = 1:4)$est * 100
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 prophylactic_prior_VTE <-
   LMWH %>%
