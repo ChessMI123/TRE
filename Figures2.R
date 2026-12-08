@@ -1,4 +1,87 @@
 
+# ---- Number-at-risk table ---------------------------------------------------
+
+risk_plot <- ggplot(
+  risk,
+  aes(
+    x = time,
+    y = factor(grp, levels = rev(levels(df$grp))),
+    label = n
+  )
+) +
+  geom_text(
+    size = 3.5,
+    family = fontname,
+    colour = "black"
+  ) +
+  scale_x_continuous(
+    breaks = ticks,
+    expand = expansion(mult = c(0.01, 0.02))
+  ) +
+  scale_y_discrete(
+    expand = expansion(add = c(0.15, 0.15))
+  ) +
+  coord_cartesian(
+    xlim = c(0, 4),
+    clip = "off"
+  ) +
+  labs(
+    x = NULL,
+    y = NULL,
+    title = "Number at risk"
+  ) +
+  theme_fig +
+  theme(
+    panel.border = element_blank(),
+    axis.ticks = element_blank(),
+    axis.text.x = element_blank(),
+    axis.text.y = element_text(
+      colour = "black",
+      size = 10
+    ),
+    plot.title = element_text(
+      size = 10,
+      face = "bold",
+      hjust = 0,
+      margin = margin(b = 2)
+    ),
+    plot.title.position = "plot",
+    plot.margin = margin(t = 0, r = 5.5, b = 0, l = 5.5)
+  )
+
+# ---- Combine plots ----------------------------------------------------------
+
+p <- p / risk_plot +
+  plot_layout(heights = c(5, 0.6)) &
+  theme(legend.position = "none")
+
+print(p)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 library(dplyr)
 library(cmprsk)
 library(ggplot2)
