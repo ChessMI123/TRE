@@ -34,7 +34,21 @@ prophylactic_prior_Atrial_fibrillation <-
     EDATUM < INDATUM_Atrial_fibrillation
   )
 
-
+prophylactic_prior_death <-
+  LMWH %>%
+  mutate(treatment = "LMWH") %>%
+  select(LopNr, treatment, EDATUM, prophylactic) %>%
+  inner_join(
+    FAS %>%
+      filter(death == 1) %>%
+      select(LopNr, deathdt, baseline, death, cens),
+    by = "LopNr"
+  ) %>%
+  filter(
+    EDATUM > baseline,
+    prophylactic == 1,
+    EDATUM < deathdt
+  )
 
 
 
