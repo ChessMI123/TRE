@@ -1,3 +1,343 @@
+library(dplyr)
+library(cmprsk)
+library(ggplot2)
+library(patchwork)
+library(scales)
+
+# ---- Load data --------------------------------------------------------------
+
+load(file.path(res, "adsl.RData"))
+
+FAS <- adsl %>%
+  filter(excl == 0) %>%
+  mutate(
+    Major_bleedingcomprisk = case_when(
+      Major_bleeding == 1 & INDATUM_Major_bleeding <= cens ~ 1L,
+      !is.na(deathdt) & deathdt <= cens ~ 2L,
+      TRUE ~ 0L
+    ),
+    Major_bleedingcompriskmonths = Major_bleedingmonths
+  )
+
+# ---- Prepare data -----------------------------------------------------------
+
+df <- FAS %>%
+  mutate(
+    grp = factor(treatment, levels = c("LMWH", "DOAC")),
+    time = Major_bleedingcompriskmonths,
+    status = Major_bleedingcomprisk
+  ) %>%
+  filter(
+    !is.na(time),
+    !is.na(status),
+    !is.na(grp)
+  )
+
+grp_colours <- c(
+  LMWH = "#5c6bc3",
+  DOAC = "#930a21"
+)
+
+fontname <- "Arial"
+
+ticks <- c(0:6, 12:15)
+
+# ---- Cumulative incidence ---------------------------------------------------
+
+cif_curve <- function(d) {
+
+  fit <- cuminc(
+    ftime = d$time,
+    fstatus = d$status,
+    cencode = 0
+  )
+
+  est <- fit[["1 1"]]
+
+  if (is.null(est)) {
+    return(data.frame(
+      time = c(0, max(d$time)),
+      cif = c(0, 0)
+    ))
+  }
+
+  data.frame(
+    time = est$time,
+    cif = est$est
+  )
+}
+
+cif <- df %>%
+  group_by(grp) %>%
+  group_modify(~ cif_curve(.x)) %>%
+  ungroup()
+
+# ---- Number at risk ---------------------------------------------------------
+
+risk <- do.call(
+  rbind,
+  lapply(
+    split(df, df$grp, drop = TRUE),
+    function(d) {
+      data.frame(
+        grp = d$grp[1],
+        time = ticks,
+        n = sapply(ticks, function(t) sum(d$time >= t))
+      )
+    }
+  )
+)
+
+# ---- Compress x-axis between months 6 and 12 --------------------------------
+
+compress_time <- function(x) {
+  case_when(
+    x <= 6  ~ x,
+    x >= 12 ~ x - 5.5,
+    TRUE    ~ 6 + (x - 6) / 12
+  )
+}
+
+cif <- cif %>%
+  mutate(time_plot = compress_time(time))
+
+risk <- risk %>%
+  mutate(time_plot = compress_time(time))
+
+# ---- Plot theme -------------------------------------------------------------
+
+theme_fig <- theme_bw(
+  base_size = 11,
+  base_family = fontname
+) +
+  theme(
+    panel.grid = element_blank(),
+    panel.border = element_blank(),
+    axis.text = element_text(colour = "black"),
+    legend.title = element_blank(),
+    plot.title = element_text(face = "bold")
+  )
+
+# ---- CIF plot ---------------------------------------------------------------
+
+p <- ggplot(
+  cif,
+  aes(x = time_plot, y = cif, colour = grp)
+) +
+
+  geom_step(linewidth = 0.8) +
+
+  # Manually draw the horizontal x-axis
+  annotate(
+    "segment",
+    x = c(0, 6.5),
+    xend = c(6, compress_time(15)),
+    y = -0.003,
+    yend = -0.003,
+    colour = "black",
+    linewidth = 0.5
+  ) +
+
+  # Two diagonal lines indicating the axis break
+  annotate(
+    "segment",
+    x = c(6.05, 6.30),
+    xend = c(6.20, 6.45),
+    y = -0.0045,
+    yend = -0.0015,
+    colour = "black",
+    linewidth = 0.6
+  ) +
+
+  scale_x_continuous(
+    breaks = compress_time(ticks),
+    labels = ticks,
+    expand = expansion(mult = c(0, 0))
+  ) +
+
+  scale_y_continuous(
+    breaks = seq(0, 0.10, by = 0.02),
+    labels = scales::label_percent(accuracy = 1),
+    expand = expansion(mult = c(0, 0))
+  ) +
+
+  coord_cartesian(
+    xlim = c(0, compress_time(15)),
+    ylim = c(-0.003, 0.10),
+    clip = "off"
+  ) +
+
+  scale_colour_manual(
+    values = grp_colours,
+    drop = FALSE
+  ) +
+
+  labs(
+    x = "Months",
+    y = "Cumulative incidence of major bleeding"
+  ) +
+
+  theme_fig +
+
+  theme(
+    axis.line.x = element_blank(),
+    axis.line.y = element_line(
+      colour = "black",
+      linewidth = 0.5
+    ),
+    axis.ticks = element_line(colour = "black"),
+
+    legend.position = c(0.15, 0.90),
+    legend.background = element_rect(
+      fill = "white",
+      colour = "black",
+      linewidth = 0.4
+    ),
+
+    plot.margin = margin(
+      t = 5.5,
+      r = 15,
+      b = 5.5,
+      l = 30
+    )
+  )
+
+# ---- Number-at-risk table ---------------------------------------------------
+
+risk_plot <- ggplot(
+  risk,
+  aes(
+    x = time_plot,
+    y = factor(grp, levels = rev(levels(df$grp))),
+    label = n
+  )
+) +
+
+  geom_text(
+    size = 3.5,
+    family = fontname,
+    colour = "black"
+  ) +
+
+  scale_x_continuous(
+    breaks = compress_time(ticks),
+    labels = ticks,
+    expand = expansion(mult = c(0, 0))
+  ) +
+
+  scale_y_discrete(
+    expand = expansion(add = c(0.1, 0.1))
+  ) +
+
+  coord_cartesian(
+    xlim = c(0, compress_time(15)),
+    clip = "off"
+  ) +
+
+  labs(
+    x = NULL,
+    y = NULL,
+    title = "Number at risk"
+  ) +
+
+  theme_fig +
+
+  theme(
+    panel.border = element_blank(),
+    axis.line = element_blank(),
+    axis.ticks = element_blank(),
+    axis.text.x = element_blank(),
+
+    axis.text.y = element_text(
+      colour = "black",
+      size = 10,
+      margin = margin(r = 10)
+    ),
+
+    plot.title = element_text(
+      size = 10,
+      face = "bold",
+      hjust = 0,
+      margin = margin(l = -40, b = 5)
+    ),
+
+    plot.title.position = "plot",
+
+    plot.margin = margin(
+      t = 0,
+      r = 15,
+      b = 5,
+      l = 30
+    )
+  )
+
+# ---- Combine plots ----------------------------------------------------------
+
+p_final <- p / risk_plot +
+  plot_layout(heights = c(5, 0.35))
+
+print(p_final)
+
+# ---- Gray's test ------------------------------------------------------------
+
+cif_test <- cuminc(
+  ftime = df$time,
+  fstatus = df$status,
+  group = df$grp,
+  cencode = 0
+)
+
+cif_test$Tests
+
+# ---- CIF estimates (%) ------------------------------------------------------
+
+timepoints(
+  cif_test,
+  times = ticks
+)$est * 100
+
+# ---- Save figure ------------------------------------------------------------
+
+ggsave(
+  file.path(res, "CIF_Major_bleeding.png"),
+  p_final,
+  width = 8,
+  height = 6,
+  units = "in",
+  dpi = 300,
+  bg = "white"
+)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 p <- ggplot(
   cif,
   aes(x = time, y = cif, colour = grp)
