@@ -1,3 +1,57 @@
+
+prophylactic_prior_VTE <-
+  LMWH %>%
+  mutate(treatment = "LMWH") %>%
+  select(LopNr, treatment, EDATUM, prophylactic) %>%
+  inner_join(
+    FAS %>%
+      filter(VTE == 1) %>%
+      select(LopNr, INDATUM_VTE, baseline, VTE, cens),
+    by = "LopNr"
+  ) %>%
+  filter(
+    EDATUM > baseline,
+    prophylactic == 1,
+    EDATUM < INDATUM_VTE
+  )
+
+
+
+prophylactic_prior_Atrial_fibrillation <-
+  LMWH %>%
+  mutate(treatment = "LMWH") %>%
+  select(LopNr, treatment, EDATUM, prophylactic) %>%
+  inner_join(
+    FAS %>%
+      filter(Atrial_fibrillation == 1) %>%
+      select(LopNr, INDATUM_Atrial_fibrillation,
+             baseline, Atrial_fibrillation, cens),
+    by = "LopNr"
+  ) %>%
+  filter(
+    EDATUM > baseline,
+    prophylactic == 1,
+    EDATUM < INDATUM_Atrial_fibrillation
+  )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 prophylactic_prior <-
   DOAC %>%
   mutate(treatment = "DOAC") %>%
