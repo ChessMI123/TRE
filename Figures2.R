@@ -1,3 +1,56 @@
+switch_dat <- FAS %>%
+  filter(cens == switch, cens2 > cens) %>%
+  mutate(
+    subsequent_death = as.integer(
+      !is.na(deathdt) &
+        deathdt > cens & deathdt <= cens2
+    ),
+
+    subsequent_bleeding = as.integer(
+      !is.na(INDATUM_Major_bleeding) &
+        INDATUM_Major_bleeding > cens &
+        INDATUM_Major_bleeding <= cens2
+    ),
+
+    subsequent_VTE = as.integer(
+      !is.na(INDATUM_VTE) &
+        INDATUM_VTE > cens &
+        INDATUM_VTE <= cens2
+    ),
+
+    subsequent_arterial_thrombosis = as.integer(
+      !is.na(INDATUM_Arterial_thrombosis) &
+        INDATUM_Arterial_thrombosis > cens &
+        INDATUM_Arterial_thrombosis <= cens2
+    )
+  )
+
+switch_summary <- switch_dat %>%
+  group_by(treatment) %>%
+  summarise(
+    N = n(),
+
+    Death = event_fmt(sum(subsequent_death), N),
+
+    Bleeding = event_fmt(sum(subsequent_bleeding), N),
+
+    VTE = event_fmt(sum(subsequent_VTE), N),
+
+    Arterial_thrombosis = event_fmt(
+      sum(subsequent_arterial_thrombosis), N
+    ),
+
+    .groups = "drop"
+  )
+
+switch_summary
+
+
+
+
+
+
+
 
 treatment_periods_AC <- function(data) {
 
