@@ -1,3 +1,240 @@
+
+library(dplyr)
+library(cmprsk)
+library(ggplot2)
+library(patchwork)
+library(scales)
+
+# ---- Load data --------------------------------------------------------------
+
+load(file.path(res, "adsl.RData"))
+
+FAS <- adsl %>%
+  filter(excl == 0) %>%
+  mutate(
+    Major_bleedingcomprisk = case_when(
+      Major_bleeding == 1 & INDATUM_Major_bleeding <= cens ~ 1L,
+      !is.na(deathdt) & deathdt <= cens ~ 2L,
+      TRUE ~ 0L
+    ),
+    Major_bleedingcompriskmonths = Major_bleedingmonths
+  )
+
+# ---- Prepare data -----------------------------------------------------------
+
+df <- FAS %>%
+  mutate(
+    grp = factor(treatment, levels = c("LMWH", "DOAC")),
+    time = Major_bleedingcompriskmonths,
+    status = Major_bleedingcomprisk
+  ) %>%
+  filter(
+    !is.na(time),
+    !is.na(status),
+    !is.na(grp)
+  )
+
+grp_colours <- c(
+  LMWH = "#5c6bc3",
+  DOAC = "#930a21"
+)
+
+fontname <- "Arial"
+
+ticks <- 0:4
+
+# ---- Cumulative incidence ---------------------------------------------------
+
+cif_curve <- function(d) {
+
+  fit <- cuminc(
+    ftime = d$time,
+    fstatus = d$status,
+    cencode = 0
+  )
+
+  est <- fit[["1 1"]]
+
+  if (is.null(est)) {
+    return(
+      data.frame(
+        time = c(0, max(d$time)),
+        cif = c(0, 0)
+      )
+    )
+  }
+
+  data.frame(
+    time = est$time,
+    cif = est$est
+  )
+}
+
+cif <- df %>%
+  group_by(grp) %>%
+  group_modify(~ cif_curve(.x)) %>%
+  ungroup()
+
+# ---- Number at risk ---------------------------------------------------------
+
+risk <- do.call(
+  rbind,
+  lapply(
+    split(df, df$grp, drop = TRUE),
+    function(d) {
+      data.frame(
+        grp = d$grp[1],
+        time = ticks,
+        n = sapply(ticks, function(t) sum(d$time >= t))
+      )
+    }
+  )
+)
+
+# ---- Plot theme -------------------------------------------------------------
+
+theme_fig <- theme_bw(
+  base_size = 11,
+  base_family = fontname
+) +
+  theme(
+    panel.grid = element_blank(),
+    plot.title = element_text(
+      face = "bold",
+      hjust = 0.5,
+      size = 12
+    ),
+    plot.caption = element_text(hjust = 0, size = 8),
+    strip.background = element_rect(fill = "grey90"),
+    legend.position = "bottom",
+    legend.title = element_blank(),
+    axis.text = element_text(colour = "black")
+  )
+
+# ---- CIF plot ---------------------------------------------------------------
+
+p <- ggplot(
+  cif,
+  aes(x = time, y = cif, colour = grp)
+) +
+  geom_step(linewidth = 0.8) +
+  scale_x_continuous(
+    breaks = ticks,
+    expand = expansion(mult = c(0.01, 0.02))
+  ) +
+  scale_y_continuous(
+    breaks = seq(0, 0.10, by = 0.02),
+    labels = label_percent(accuracy = 1),
+    expand = expansion(mult = c(0, 0.02))
+  ) +
+  coord_cartesian(
+    xlim = c(0, 4),
+    ylim = c(0, 0.10)
+  ) +
+  scale_colour_manual(
+    values = grp_colours,
+    drop = FALSE
+  ) +
+  labs(
+    x = "Months",
+    y = "Cumulative incidence of major bleeding"
+  ) +
+  theme_fig +
+  theme(
+    legend.position = "none"
+  )
+
+# ---- Number-at-risk table ---------------------------------------------------
+
+risk_plot <- ggplot(
+  risk,
+  aes(
+    x = time,
+    y = factor(grp, levels = rev(levels(df$grp))),
+    label = n,
+    colour = grp
+  )
+) +
+  geom_text(
+    size = 3,
+    family = fontname
+  ) +
+  scale_x_continuous(
+    breaks = ticks,
+    expand = expansion(mult = c(0.01, 0.02))
+  ) +
+  coord_cartesian(
+    xlim = c(0, 4),
+    clip = "off"
+  ) +
+  scale_colour_manual(
+    values = grp_colours,
+    guide = "none"
+  ) +
+  labs(
+    x = NULL,
+    y = NULL,
+    subtitle = "Number at risk"
+  ) +
+  theme_fig +
+  theme(
+    panel.border = element_blank(),
+    axis.ticks = element_blank(),
+    axis.text.x = element_blank(),
+    plot.subtitle = element_text(
+      size = 9,
+      face = "bold"
+    )
+  )
+
+# ---- Combine plots ----------------------------------------------------------
+
+p <- p / risk_plot +
+  plot_layout(heights = c(5, 1)) &
+  theme(legend.position = "none")
+
+print(p)
+
+# ---- Gray's test ------------------------------------------------------------
+
+cif_test <- cuminc(
+  ftime = df$time,
+  fstatus = df$status,
+  group = df$grp,
+  cencode = 0
+)
+
+cif_test$Tests
+
+# P-value for major bleeding
+cif_test$Tests["1", "pv"]
+
+# ---- CIF estimates at 1, 2, 3 and 4 months -----------------------------------
+
+timepoints(
+  cif_test,
+  times = 1:4
+)$est * 100
+
+# ---- Display number at risk -------------------------------------------------
+
+risk
+
+# ---- Save figure ------------------------------------------------------------
+
+ggsave(
+  file.path(res, "CIF_Major_bleeding.png"),
+  p,
+  width = 8,
+  height = 6,
+  units = "in",
+  dpi = 300,
+  bg = "white"
+)
+
+
+
+
 library(dplyr)
 library(cmprsk)
 
