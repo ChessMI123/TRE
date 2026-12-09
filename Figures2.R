@@ -1,3 +1,41 @@
+set.seed(123)
+
+split_adtte <- split(adtte, adtte$LopNr)
+ids <- names(split_adtte)
+
+ARR_boot <- replicate(5000, {
+
+  sampled_ids <- sample(ids, length(ids), replace = TRUE)
+  boot_data <- bind_rows(split_adtte[sampled_ids])
+
+  tryCatch(
+    calculate_ARR(data = boot_data,
+                  event = "MACE",
+                  tde = "Hypertension",
+                  adj = TRUE) %>%
+      filter(group == "Cases") %>%
+      pull(ARR) %>%
+      as.numeric(),
+    error = function(e) NA_real_
+  )
+})
+
+# 95% percentile confidence interval
+CI <- quantile(ARR_boot, c(0.025, 0.975), na.rm = TRUE)
+
+CI7 <- data.frame(
+  lower = unname(CI[1]),
+  upper = unname(CI[2])
+)
+
+
+
+
+
+
+
+
+
 calculate_ARR <- function(data, event, tde, adj = FALSE) {
 
   cases    <- filter(data, group == "cases")
