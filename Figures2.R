@@ -1,3 +1,69 @@
+calculate_ARR <- function(data, event, tde, adj = FALSE) {
+
+  cases    <- filter(data, group == "cases")
+  controls <- filter(data, group == "controls")
+
+  # Select adjustment variables
+  covs_cases    <- if (adj) adjustments[[event]][["cases"]] else NULL
+  covs_controls <- if (adj) adjustments[[event]][["controls"]] else NULL
+
+  # Create model formulas
+  formula_cases    <- reformulate(c(tde, covs_cases), response = event)
+  formula_controls <- reformulate(c(tde, covs_controls), response = event)
+  formula_overall  <- reformulate("group", response = event)
+
+  # Poisson regression
+  fit_cases    <- glm(formula_cases,    offset = log(person_time), family = poisson(link = "log"), data = cases)
+  fit_controls <- glm(formula_controls, offset = log(person_time), family = poisson(link = "log"), data = controls)
+  fit_overall  <- glm(formula_overall,  offset = log(person_time), family = poisson(link = "log"), data = data)
+
+  # Rate ratios
+  RR_cases     <- exp(coef(fit_cases)[tde])
+  RR_controls  <- exp(coef(fit_controls)[tde])
+  RR_survivors <- exp(coef(fit_overall)["groupcases"])
+
+  # 95% confidence intervals
+  CI_cases    <- exp(confint.default(fit_cases)[tde, ])
+  CI_controls <- exp(confint.default(fit_controls)[tde, ])
+
+  # Proportion of events among exposed
+  pd_cases    <- mean(cases[[tde]][cases[[event]] == 1], na.rm = TRUE)
+  pd_controls <- mean(controls[[tde]][controls[[event]] == 1], na.rm = TRUE)
+
+  # Population attributable fractions
+  PAF_cases    <- as.numeric(pd_cases * ((RR_cases - 1) / RR_cases))
+  PAF_controls <- as.numeric(pd_controls * ((RR_controls - 1) / RR_controls))
+
+  # Attributable relative rate
+  ARR <- as.numeric(PAF_cases * RR_survivors)
+
+  # Return results
+  tibble(
+    event = event,
+    tde   = tde,
+    group = c("Cases", "Controls"),
+    RR    = c(sprintf("%.2f (%.2f-%.2f)", RR_cases, CI_cases[1], CI_cases[2]),
+              sprintf("%.2f (%.2f-%.2f)", RR_controls, CI_controls[1], CI_controls[2])),
+    pd    = round(c(pd_cases, pd_controls) * 100, 2),
+    PAF   = round(c(PAF_cases, PAF_controls) * 100, 2),
+    ARR   = c(sprintf("%.2f", ARR * 100), "")
+  )
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 library(dplyr)
 
 adjustments <- list(
