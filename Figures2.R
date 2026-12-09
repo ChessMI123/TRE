@@ -1,3 +1,18 @@
+Continuous variables were summarised using mean, standard deviation (SD), median and range, and categorical variables using frequencies and percentages.
+
+Time-to-event outcomes were summarised using the number of events, median follow-up time (with first and third quartiles), and incidence rates per 100 person-years with corresponding 95% confidence intervals (CIs) calculated using exact Poisson limits.
+
+Where a sufficient number of events was available, unadjusted and adjusted Cox proportional hazards regression models were fitted to estimate hazard ratios (HRs) and corresponding 95% CIs. The proportional hazards assumption was assessed by including an interaction term between treatment group and the logarithm of follow-up time.
+
+Cumulative incidence functions were estimated and presented graphically, accounting for death as a competing event.
+
+Data analyses were conducted using R (v.4.3.3; R Core Team, 2024) with packages: cmprsk (v.2.2.11), and survival (v.3.5.8). Exploratory analyses were evaluated at a significance level of 0.05.
+
+
+
+
+
+
 library(dplyr)
 library(cmprsk)
 library(ggplot2)
