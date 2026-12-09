@@ -1,3 +1,110 @@
+library(dplyr)
+
+adjustments <- list(
+  MACE = list(
+    cases = c("sex", "risk_group", "age_baseline", "radiation_to_brain"),
+    controls = c("sex", "age_baseline")
+  ),
+  HF = list(
+    cases = c("sex", "risk_group", "age_baseline", "radiation_to_brain"),
+    controls = c("sex", "age_baseline")
+  )
+)
+
+calculate_ARR <- function(data, outcome = NULL, adj = FALSE) {
+
+  cases <- filter(data, group == "cases")
+  controls <- filter(data, group == "controls")
+
+  # Select adjustment variables
+  covs_cases <- if (adj) adjustments[[outcome]][["cases"]] else NULL
+  covs_controls <- if (adj) adjustments[[outcome]][["controls"]] else NULL
+
+  # Create model formulas
+  formula_cases <- reformulate(
+    c("tde", covs_cases), response = "event"
+  )
+
+  formula_controls <- reformulate(
+    c("tde", covs_controls), response = "event"
+  )
+
+  # Poisson regression
+  fit_cases <- glm(
+    formula_cases,
+    offset = log(person_time),
+    family = poisson(link = "log"),
+    data = cases
+  )
+
+  fit_controls <- glm(
+    formula_controls,
+    offset = log(person_time),
+    family = poisson(link = "log"),
+    data = controls
+  )
+
+  fit_overall <- glm(
+    event ~ group,
+    offset = log(person_time),
+    family = poisson(link = "log"),
+    data = data
+  )
+
+  # Rate ratios
+  RR_cases <- exp(coef(fit_cases)["tde"])
+  RR_controls <- exp(coef(fit_controls)["tde"])
+  RR_survivors <- exp(coef(fit_overall)["groupcases"])
+
+  # Proportion of events among exposed
+  pd_cases <- mean(cases$tde[cases$event == 1], na.rm = TRUE)
+  pd_controls <- mean(controls$tde[controls$event == 1], na.rm = TRUE)
+
+  # Population attributable fractions
+  PAF_cases <- as.numeric(pd_cases * ((RR_cases - 1) / RR_cases))
+  PAF_controls <- as.numeric(pd_controls * ((RR_controls - 1) / RR_controls))
+
+  # Attributable relative rate
+  ARR <- as.numeric(PAF_cases * RR_survivors)
+
+  # Return results
+  c(
+    ARR = ARR,
+    PAF_cases = PAF_cases,
+    PAF_controls = PAF_controls
+  )
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 calculate_ARR <- function(data, adj = NULL) {
 
   cases <- filter(data, group == "cases")
