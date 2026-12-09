@@ -1,3 +1,21 @@
+geom_text(
+  data = events %>% filter(LopNr %in% ids, event == "deathdt"),
+  aes(x = date, colour = event),
+  label = "\u2620",
+  family = "Segoe UI Symbol",
+  size = 6,
+  show.legend = FALSE
+) +
+
+
+
+
+
+
+
+
+
+
 Continuous variables were summarised using mean, standard deviation (SD), median and range, and categorical variables using frequencies and percentages.
 
 Time-to-event outcomes were summarised using the number of events, median follow-up time (with first and third quartiles), and incidence rates per 100 person-years with corresponding 95% confidence intervals (CIs) calculated using exact Poisson limits.
