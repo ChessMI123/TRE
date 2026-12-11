@@ -1,3 +1,82 @@
+get_disease <- function(Disease = "Overall_CV_Diag",
+                        Register = c("SV", "OV"),
+                        Position = 2,
+                        YearICD10 = c(2018, 2026),
+                        ICD10 = "^I|^Q2[2-3]|^Q243<^Q244",
+                        ICD10_excl = NULL) {
+
+  X_list <- list()
+
+  # INPATIENT ICD10
+  if ("SV" %in% Register) {
+    X_list[["SV"]] <- parquet_get_dia_events(REG="SV", Name = Disease, ICD_string = ICD10, ICD_exclude = ICD10_excl, position = Position, Year_min = YearICD10[1], Year_max = YearICD10[2])
+  }
+
+  # OUTPATIENT ICD10
+  if ("OV" %in% Register) {
+    X_list[["OV"]] <- parquet_get_dia_events(REG="OV", Name = Disease, ICD_string = ICD10, ICD_exclude = ICD10_excl, position = Position, Year_min = YearICD10[1], Year_max = YearICD10[2])
+  }
+
+  # CDR ICD10
+  if ("CDR" %in% Register) {
+    X_list[["CDR"]] <- parquet_get_dia_events("CDR", Name = Disease, ICD_string = ICD10, position = Position, Year_min = YearICD10[1], Year_max = YearICD10[2])
+  }
+
+  # colnames(X_SV)==colnames(X_OV) #kontroll
+  # Combine registers and keep first diagnosis
+  X <- bind_rows(X_list) %>%
+    group_by(LopNr) %>%
+    arrange(INDATUM, .by_group = TRUE) %>%
+    slice(1) %>%
+    ungroup() %>%
+    select(LopNr, INDATUM, Diagnose,UTDATUM)
+
+  # Add disease-specific variables
+  X[, paste0("INDATUM_", Disease)] <- X$INDATUM
+  X[, paste0("UTDATUM_", Disease)] <- X$UTDATUM
+  X[, Disease] <- 1
+
+  # Save only final dataset
+  X %>%write_parquet(file.path(der,paste0("FirstTimeOutcome_",Disease, ".parquet")))
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 set.seed(123)
 
 split_adtte <- split(adtte, adtte$LopNr)
