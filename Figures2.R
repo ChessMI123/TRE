@@ -1,3 +1,34 @@
+## Diseases of the veins and lymphatics
+veins <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^45[1-7]|^I8", .)) & !grepl("^45[1-7]|^I8", ULORSAK) & AR >= 1975 & AR <= 2023) %>% group_by(LopNr) %>% slice(1) %>% mutate(cause_of_death = "vein_lymph") %>% select(LopNr, cause_of_death) %>% ungroup()
+
+
+## Other disorders of the circulatory system
+other_circ1 <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^458", .)) & !grepl("^458", ULORSAK) & AR >= 1975 & AR <= 1986) %>% group_by(LopNr) %>% slice(1) %>% mutate(cause_of_death = "other_circ") %>% select(LopNr, cause_of_death) %>% ungroup()
+
+other_circ2 <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^45[8-9]", .)) & !grepl("^45[8-9]", ULORSAK) & AR >= 1987 & AR <= 1996) %>% group_by(LopNr) %>% slice(1) %>% mutate(cause_of_death = "other_circ") %>% select(LopNr, cause_of_death) %>% ungroup()
+
+other_circ3 <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^I9[5-9]", .)) & !grepl("^I9[5-9]", ULORSAK) & AR >= 1997 & AR <= 2023) %>% group_by(LopNr) %>% slice(1) %>% mutate(cause_of_death = "other_circ") %>% select(LopNr, cause_of_death) %>% ungroup()
+
+other_circ <- bind_rows(other_circ1, other_circ2, other_circ3)
+rm(other_circ1, other_circ2, other_circ3)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ## Other heart diseases
 oth_HD1 <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^42799|^428|^429", .)) & !grepl("^42799|^428|^429", ULORSAK) & AR >= 1975 & AR <= 1986) %>% group_by(LopNr) %>% slice(1) %>% mutate(cause_of_death = "other_HD") %>% select(LopNr, cause_of_death) %>% ungroup()
 
