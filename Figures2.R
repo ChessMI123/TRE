@@ -1,3 +1,6 @@
+
+HTx <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^40[0-5]|^I1[0-5]", .)) & !grepl("^40[0-5]|^I1[0-5]", ULORSAK) & AR >= 1975 & AR <= 2023) %>% group_by(LopNr) %>% slice(1) %>% mutate(cause_of_death = "ht") %>% select(LopNr, cause_of_death) %>% ungroup()
+
 ## Rheumatic heart diseases
 RHD <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^39[0-8]|^I0", .)) & !grepl("^39[0-8]|^I0", ULORSAK) & AR >= 1975 & AR <= 2023) %>% group_by(LopNr) %>% slice(1) %>% mutate(cause_of_death = "rheum_heart_disease") %>% select(LopNr, cause_of_death) %>% ungroup()
 
