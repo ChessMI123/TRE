@@ -1,3 +1,15 @@
+
+event_fmt <- function(n, N) {
+  N <- rep_len(N, length(n))
+  ifelse(N == 0,
+         sprintf("%d/%d", n, N),
+         sprintf("%d/%d (%.1f%%)", n, N, 100 * n / N))
+}
+
+
+
+
+
 event_fmt <- function(n, N) {
   ifelse(N == 0,
          sprintf("%d/%d", n, N),
