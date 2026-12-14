@@ -1,12 +1,14 @@
 count_prior_death <- function(Disease, ICD10) {
 
   get_disease(Disease = Disease, ICD10 = ICD10) %>%
-    inner_join(all_cause_death %>% select(LopNr, deathdt), by = "LopNr") %>%
+    inner_join(adsl %>% filter(CV_death_ULORSAK == 0 & !is.na(deathdt)) %>%
+                 select(LopNr, deathdt), by = "LopNr") %>%
     mutate(diff = as.numeric(deathdt - INDATUM) / 365.25) %>%
     filter(diff >= 0 & diff <= 5) %>%
     summarise(Disease = Disease,
               n = n_distinct(LopNr))
 }
+
 
 CV_5y_priorDeath <- bind_rows(
   count_prior_death("Rheumatic heart diseases", "^39[0-8]|^I0[0-9]"),
