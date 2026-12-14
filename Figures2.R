@@ -1,3 +1,56 @@
+## Other heart diseases
+oth_HD1 <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^42799|^428|^429", .)) & !grepl("^42799|^428|^429", ULORSAK) & AR >= 1975 & AR <= 1986) %>% group_by(LopNr) %>% slice(1) %>% mutate(cause_of_death = "other_HD") %>% select(LopNr, cause_of_death) %>% ungroup()
+
+oth_HD2 <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^429", .)) & !grepl("^429", ULORSAK) & AR >= 1987 & AR <= 1996) %>% group_by(LopNr) %>% slice(1) %>% mutate(cause_of_death = "other_HD") %>% select(LopNr, cause_of_death) %>% ungroup()
+
+oth_HD3 <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^I51|^I52", .)) & !grepl("^I51|^I52", ULORSAK) & AR >= 1997 & AR <= 2023) %>% group_by(LopNr) %>% slice(1) %>% mutate(cause_of_death = "other_HD") %>% select(LopNr, cause_of_death) %>% ungroup()
+
+oth_HD <- bind_rows(oth_HD1, oth_HD2, oth_HD3)
+rm(oth_HD1, oth_HD2, oth_HD3)
+
+
+## Cerebrovascular disease
+Cerebovascular <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^43[0-8]|^I6", .)) & !grepl("^43[0-8]|^I6", ULORSAK) & AR >= 1975 & AR <= 2023) %>% group_by(LopNr) %>% slice(1) %>% mutate(cause_of_death = "cerebrovascular") %>% select(LopNr, cause_of_death) %>% ungroup()
+
+
+## Diseases of arteries and arterioles
+arteries1 <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^44[0-8]", .)) & !grepl("^44[0-8]", ULORSAK) & AR >= 1975 & AR <= 1986) %>% group_by(LopNr) %>% slice(1) %>% mutate(cause_of_death = "arteries_arterioles") %>% select(LopNr, cause_of_death) %>% ungroup()
+
+arteries2 <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^44", .)) & !grepl("^44", ULORSAK) & AR >= 1987 & AR <= 1996) %>% group_by(LopNr) %>% slice(1) %>% mutate(cause_of_death = "arteries_arterioles") %>% select(LopNr, cause_of_death) %>% ungroup()
+
+arteries3 <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^I7", .)) & !grepl("^I7", ULORSAK) & AR >= 1997 & AR <= 2023) %>% group_by(LopNr) %>% slice(1) %>% mutate(cause_of_death = "arteries_arterioles") %>% select(LopNr, cause_of_death) %>% ungroup()
+
+arteries <- bind_rows(arteries1, arteries2, arteries3)
+rm(arteries1, arteries2, arteries3)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ## Pericardial disease
 pericardial <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^420|^423|^I3[0-2]", .)) & !grepl("^420|^423|^I3[0-2]", ULORSAK) & AR >= 1975 & AR <= 2023) %>% group_by(LopNr) %>% slice(1) %>% mutate(cause_of_death = "pericardial") %>% select(LopNr, cause_of_death) %>% ungroup()
 
