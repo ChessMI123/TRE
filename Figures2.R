@@ -1,3 +1,53 @@
+get_disease(Disease = "Heart disease", ICD10 = "^39|^40|^41|^42|^43|^44|^45|^I")
+
+get_disease(Disease = "Rheumatic heart diseases", ICD10 = "^39[0-8]|^I0[0-9]")
+
+get_disease(Disease = "Hypertension", ICD10 = "^40[1-5]|^I1[0-5]")
+
+get_disease(Disease = "Ischemic Heart Disease", ICD10 = "^41[0-4]|^I2[0-5]")
+
+get_disease(Disease = "Diseases of pulmonary circulation", ICD10 = "^41[5-7]|^I2[6-8]")
+
+get_disease(Disease = "Pericardial disease", ICD10 = "^420|^423|^I3[0-2]")
+
+get_disease(Disease = "Endocarditis/Valvular disease", ICD10 = "^421|^424|^I3[3-9]")
+
+get_disease(Disease = "Myocarditis", ICD10 = "^422|^I40|^I41")
+
+get_disease(Disease = "Cardiomyopathy", ICD10 = "^425|^I42|^I43")
+
+get_disease(Disease = "Arrhythmias", ICD10 = "^426|^427|^I4[4-9]")
+
+get_disease(Disease = "Heart Failure", ICD10 = "^428|^I50")
+
+get_disease(Disease = "Other heart diseases", ICD10 = "^429|^I51|^I52")
+
+get_disease(Disease = "Cerebrovascular disease", ICD10 = "^43[0-8]|^I6[0-9]")
+
+get_disease(Disease = "Diseases of arteries and arterioles", ICD10 = "^44[0-9]|^I7[0-9]")
+
+get_disease(Disease = "Diseases of veins and lymphatics", ICD10 = "^45[1-7]|^I8[0-9]")
+
+get_disease(Disease = "Other disorders of the circulatory system", ICD10 = "^458|^459|^I9[5-9]")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 get_disease <- function(Disease = "Overall_CV_Diag",
                         Register = c("SV", "OV"),
                         Position = 2,
