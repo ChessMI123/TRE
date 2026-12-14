@@ -1,3 +1,36 @@
+count_prior_death <- function(Disease, ICD10) {
+
+  get_disease(Disease = Disease, ICD10 = ICD10) %>%
+    inner_join(all_cause_death %>% select(LopNr, deathdt), by = "LopNr") %>%
+    mutate(diff = as.numeric(deathdt - INDATUM) / 365.25) %>%
+    filter(diff >= 0 & diff <= 5) %>%
+    summarise(Disease = Disease,
+              n = n_distinct(LopNr))
+}
+
+CV_5y_priorDeath <- bind_rows(
+  count_prior_death("Rheumatic heart diseases", "^39[0-8]|^I0[0-9]"),
+  count_prior_death("Hypertension", "^40[1-5]|^I1[0-5]"),
+  count_prior_death("Ischemic Heart Disease", "^41[0-4]|^I2[0-5]"),
+  count_prior_death("Diseases of pulmonary circulation", "^41[5-7]|^I2[6-8]"),
+  count_prior_death("Pericardial disease", "^420|^423|^I3[0-2]"),
+  count_prior_death("Endocarditis/Valvular disease", "^421|^424|^I3[3-9]"),
+  count_prior_death("Myocarditis", "^422|^I40|^I41"),
+  count_prior_death("Cardiomyopathy", "^425|^I42|^I43"),
+  count_prior_death("Arrhythmias", "^426|^427|^I4[4-9]"),
+  count_prior_death("Heart Failure", "^428|^I50"),
+  count_prior_death("Other heart diseases", "^429|^I51|^I52"),
+  count_prior_death("Cerebrovascular disease", "^43[0-8]|^I6[0-9]"),
+  count_prior_death("Diseases of arteries and arterioles", "^44[0-9]|^I7[0-9]"),
+  count_prior_death("Diseases of veins and lymphatics", "^45[1-7]|^I8[0-9]"),
+  count_prior_death("Other disorders of the circulatory system", "^458|^459|^I9[5-9]")
+) %>% arrange(desc(n))
+
+
+
+
+
+
 
 event_fmt <- function(n, N) {
   N <- rep_len(N, length(n))
