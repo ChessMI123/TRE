@@ -1,3 +1,67 @@
+get_disease <- function(Disease = "Overall_CV_Diag",
+                        Register = c("SV", "OV"),
+                        Position = 2,
+                        Years = c(1970, 2025),
+                        ICD10 = "^I|^Q2[2-3]|^Q243|^Q244",
+                        ICD9 = NULL,
+                        ICD8 = NULL) {
+
+  X_list <- list()
+
+  for (REG in Register) {
+
+    # ICD8
+    if (!is.null(ICD8) & Years[1] <= 1986 & Years[2] >= 1970) {
+      X_list[[paste0(REG, "_ICD8")]] <- parquet_get_dia(REG = REG, Name = Disease, ICD_string = ICD8, position = Position, Year_min = max(Years[1], 1970), Year_max = min(Years[2], 1986))
+    }
+
+    # ICD9
+    if (!is.null(ICD9) & Years[1] <= 1996 & Years[2] >= 1987) {
+      X_list[[paste0(REG, "_ICD9")]] <- parquet_get_dia(REG = REG, Name = Disease, ICD_string = ICD9, position = Position, Year_min = max(Years[1], 1987), Year_max = min(Years[2], 1996))
+    }
+
+    # ICD10
+    if (!is.null(ICD10) & Years[2] >= 1997) {
+      X_list[[paste0(REG, "_ICD10")]] <- parquet_get_dia(REG = REG, Name = Disease, ICD_string = ICD10, position = Position, Year_min = max(Years[1], 1997), Year_max = Years[2])
+    }
+  }
+
+  # Combine registers and ICD versions
+  X <- bind_rows(X_list) %>%
+    group_by(LopNr) %>%
+    arrange(INDATUM, .by_group = TRUE) %>%
+    ungroup() %>%
+    select(LopNr, INDATUM)
+
+  # Save final dataset
+  X %>% write_parquet(file.path(der, paste0("EVENTS_", Disease, ".parquet")))
+
+  return(X)
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 count_prior_death <- function(Disease, ICD10) {
 
   get_disease(Disease = Disease, ICD10 = ICD10) %>%
