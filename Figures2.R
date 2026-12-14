@@ -1,3 +1,62 @@
+
+## Overall cardiovascular disease
+get_disease(Disease = "Heart disease", ICD8 = "^39|^40|^41|^42|^43|^44|^45[0-8]", ICD9 = "^39|^40|^41|^42|^43|^44|^45", ICD10 = "^I")
+
+## Rheumatic heart diseases
+get_disease(Disease = "Rheumatic heart diseases", ICD = "^39[0-8]|^I0[0-9]")
+
+## Hypertension
+get_disease(Disease = "Hypertension", ICD8 = "^40[0-4]", ICD9 = "^40[1-5]", ICD10 = "^I1[0-5]")
+
+## Ischemic heart disease
+get_disease(Disease = "Ischemic Heart Disease", ICD = "^41[0-4]|^I2[0-5]")
+
+## Diseases of pulmonary circulation
+get_disease(Disease = "Diseases of pulmonary circulation", ICD8 = "^426|^450", ICD9 = "^41[5-7]", ICD10 = "^I2[6-8]")
+
+## Pericardial disease
+get_disease(Disease = "Pericardial disease", ICD = "^420|^423|^I3[0-2]")
+
+## Endocarditis/Valvular disease
+get_disease(Disease = "Endocarditis_Valvular disease", ICD = "^421|^424|^I3[3-9]")
+
+## Myocarditis
+get_disease(Disease = "Myocarditis", ICD = "^422|^I4[01]")
+
+## Cardiomyopathy
+get_disease(Disease = "Cardiomyopathy", ICD = "^425|^I4[23]")
+
+## Arrhythmias
+get_disease(Disease = "Arrhythmias", ICD8 = "^427[2-8]|^4279[0-8]", ICD9 = "^426|^427", ICD10 = "^I4[4-9]")
+
+## Heart failure
+get_disease(Disease = "Heart Failure", ICD8 = "^4270|^42710", ICD9 = "^428", ICD10 = "^I50")
+
+## Other heart diseases
+get_disease(Disease = "Other heart diseases", ICD8 = "^42799|^428|^429", ICD9 = "^429", ICD10 = "^I5[12]")
+
+## Cerebrovascular disease
+get_disease(Disease = "Cerebrovascular disease", ICD = "^43[0-8]|^I6[0-9]")
+
+## Diseases of arteries and arterioles
+get_disease(Disease = "Diseases of arteries and arterioles", ICD8 = "^44[0-8]", ICD9 = "^44[0-9]", ICD10 = "^I7[0-9]")
+
+## Diseases of veins and lymphatics
+get_disease(Disease = "Diseases of veins and lymphatics", ICD = "^45[1-7]|^I8[0-9]")
+
+## Other disorders of the circulatory system
+get_disease(Disease = "Other disorders of the circulatory system", ICD8 = "^458", ICD9 = "^45[8-9]", ICD10 = "^I9[5-9]")
+
+
+
+
+
+
+
+
+
+
+
 get_disease <- function(Disease = "Overall_CV_Diag",
                         Register = c("SV", "OV"),
                         Position = 2,
