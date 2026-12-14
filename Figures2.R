@@ -1,3 +1,21 @@
+CV_death_Contributing <- bind_rows(HD, RHD, HT, IHD, pulm_circ, pericardial, valvular, myocarditis, cardiomyopathy, arrythmia, HF, oth_HD, Cerebovascular, arteries, veins, other_circ) %>%
+  rename(cause_of_death_spec = cause_of_death) %>%
+  distinct(LopNr, cause_of_death_spec) %>%
+  arrange(LopNr)
+
+rm(HD, RHD, HT, IHD, pulm_circ, pericardial, valvular, myocarditis, cardiomyopathy, arrythmia, HF, oth_HD, Cerebovascular, arteries, veins, other_circ)
+
+CV_death_Contributing %>% write_parquet("/safe/data/APNC/SCARLET mortality/Data/Derived/CV_death_Contributing.parquet")
+
+
+
+
+
+
+
+
+
+
 ## Diseases of the veins and lymphatics
 veins <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^45[1-7]|^I8", .)) & !grepl("^45[1-7]|^I8", ULORSAK) & AR >= 1975 & AR <= 2023) %>% group_by(LopNr) %>% slice(1) %>% mutate(cause_of_death = "vein_lymph") %>% select(LopNr, cause_of_death) %>% ungroup()
 
