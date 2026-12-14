@@ -1,3 +1,36 @@
+event_fmt <- function(n, N) {
+  ifelse(N == 0,
+         sprintf("%d/%d", n, N),
+         sprintf("%d/%d (%.1f%%)", n, N, 100 * n / N))
+}
+
+
+T5 <- COD_CV %>%
+  mutate(n_prop = event_fmt(n, n_COD_CV)) %>%
+  arrange(desc(n)) %>%
+  select(COD_CV, n_prop, n)
+
+n_COD_CV <- adsl %>% filter(CV_death_ULORSAK == 1) %>% nrow()
+
+
+COD_CV_Contributing <- adsl %>%
+  select(LopNr) %>%
+  inner_join(CV_death_Contributing, by = "LopNr") %>%
+  group_by(cause_of_death_spec) %>%
+  summarise(n = n_distinct(LopNr), .groups = "drop") %>%
+  arrange(desc(n))
+
+n_COD_CV_Contributing <- adsl %>%
+  semi_join(CV_death_Contributing, by = "LopNr") %>%
+  summarise(N = n_distinct(LopNr)) %>%
+  pull(N)
+
+COD_CV_Contributing <- COD_CV_Contributing %>%
+  mutate(n_prop = event_fmt(n, n_COD_CV_Contributing))
+
+
+
+
 CV_death_Contributing <- bind_rows(HD, RHD, HT, IHD, pulm_circ, pericardial, valvular, myocarditis, cardiomyopathy, arrythmia, HF, oth_HD, Cerebovascular, arteries, veins, other_circ) %>%
   rename(cause_of_death_spec = cause_of_death) %>%
   distinct(LopNr, cause_of_death_spec) %>%
