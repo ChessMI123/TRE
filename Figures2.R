@@ -2,7 +2,8 @@ get_disease <- function(Disease = "Overall_CV_Diag",
                         Register = c("SV", "OV"),
                         Position = 2,
                         Years = c(1970, 2025),
-                        ICD10 = "^I|^Q2[2-3]|^Q243|^Q244",
+                        ICD = NULL,
+                        ICD10 = NULL,
                         ICD9 = NULL,
                         ICD8 = NULL) {
 
@@ -10,19 +11,27 @@ get_disease <- function(Disease = "Overall_CV_Diag",
 
   for (REG in Register) {
 
-    # ICD8
-    if (!is.null(ICD8) & Years[1] <= 1986 & Years[2] >= 1970) {
-      X_list[[paste0(REG, "_ICD8")]] <- parquet_get_dia(REG = REG, Name = Disease, ICD_string = ICD8, position = Position, Year_min = max(Years[1], 1970), Year_max = min(Years[2], 1986))
-    }
+    # Combined ICD definition
+    if (!is.null(ICD)) {
 
-    # ICD9
-    if (!is.null(ICD9) & Years[1] <= 1996 & Years[2] >= 1987) {
-      X_list[[paste0(REG, "_ICD9")]] <- parquet_get_dia(REG = REG, Name = Disease, ICD_string = ICD9, position = Position, Year_min = max(Years[1], 1987), Year_max = min(Years[2], 1996))
-    }
+      X_list[[REG]] <- parquet_get_dia(REG = REG, Name = Disease, ICD_string = ICD, position = Position, Year_min = Years[1], Year_max = Years[2] + 1)
 
-    # ICD10
-    if (!is.null(ICD10) & Years[2] >= 1997) {
-      X_list[[paste0(REG, "_ICD10")]] <- parquet_get_dia(REG = REG, Name = Disease, ICD_string = ICD10, position = Position, Year_min = max(Years[1], 1997), Year_max = Years[2])
+    } else {
+
+      # ICD8
+      if (!is.null(ICD8) & Years[1] <= 1986 & Years[2] >= 1970) {
+        X_list[[paste0(REG, "_ICD8")]] <- parquet_get_dia(REG = REG, Name = Disease, ICD_string = ICD8, position = Position, Year_min = max(Years[1], 1970), Year_max = min(Years[2], 1986) + 1)
+      }
+
+      # ICD9
+      if (!is.null(ICD9) & Years[1] <= 1996 & Years[2] >= 1987) {
+        X_list[[paste0(REG, "_ICD9")]] <- parquet_get_dia(REG = REG, Name = Disease, ICD_string = ICD9, position = Position, Year_min = max(Years[1], 1987), Year_max = min(Years[2], 1996) + 1)
+      }
+
+      # ICD10
+      if (!is.null(ICD10) & Years[2] >= 1997) {
+        X_list[[paste0(REG, "_ICD10")]] <- parquet_get_dia(REG = REG, Name = Disease, ICD_string = ICD10, position = Position, Year_min = max(Years[1], 1997), Year_max = Years[2] + 1)
+      }
     }
   }
 
@@ -38,9 +47,6 @@ get_disease <- function(Disease = "Overall_CV_Diag",
 
   return(X)
 }
-
-
-
 
 
 
