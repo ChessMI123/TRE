@@ -1,3 +1,20 @@
+HD1 <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^39|^40|^41|^42|^43|^44|^45[0-8]", .)) & !grepl("^39|^40|^41|^42|^43|^44|^45[0-8]", ULORSAK) & AR >= 1975 & AR < 1986) %>% group_by(LopNr) %>% slice(1) %>% ungroup()
+
+HD2 <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^39|^40|^41|^42|^43|^44|^45", .)) & !grepl("^39|^40|^41|^42|^43|^44|^45", ULORSAK) & AR >= 1987 & AR < 1996) %>% group_by(LopNr) %>% slice(1) %>% ungroup()
+
+HD3 <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^I", .)) & !grepl("^I", ULORSAK) & AR >= 1997 & AR <= 2023) %>% group_by(LopNr) %>% slice(1) %>% ungroup()
+
+HD <- bind_rows(HD1, HD2, HD3)
+
+HD <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^39|^40|^41|^42|^43|^44|^45|^I", .)) & !grepl("^39|^40|^41|^42|^43|^44|^45|^I", ULORSAK)) %>% group_by(LopNr) %>% slice(1) %>% ungroup()
+
+
+
+
+
+
+
+
 get_disease(Disease = "Heart disease", ICD10 = "^39|^40|^41|^42|^43|^44|^45|^I")
 
 get_disease(Disease = "Rheumatic heart diseases", ICD10 = "^39[0-8]|^I0[0-9]")
