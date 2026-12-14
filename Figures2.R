@@ -1,3 +1,18 @@
+look <- adsl %>%
+  filter(CV_death_ULORSAK == 1 & !is.na(deathdt)) %>%
+  select(LopNr, CV_dia_validation_5y) %>%
+  left_join(CV_5y_priorDeath, by = "LopNr") %>%
+  mutate(`Heart disease` = coalesce(`Heart disease`, 0))
+
+
+
+
+
+
+
+
+
+
 count_prior_death <- function(Disease) {
 
   read_parquet(file.path(der, paste0("EVENTS_", Disease, ".parquet"))) %>%
