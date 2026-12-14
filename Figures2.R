@@ -1,3 +1,27 @@
+## Rheumatic heart diseases
+RHD <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^39[0-8]|^I0", .)) & !grepl("^39[0-8]|^I0", ULORSAK) & AR >= 1975 & AR <= 2023) %>% group_by(LopNr) %>% slice(1) %>% mutate(cause_of_death = "rheum_heart_disease") %>% select(LopNr, cause_of_death) %>% ungroup()
+
+## Hypertension
+HT1 <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^40[0-4]", .)) & !grepl("^40[0-4]", ULORSAK) & AR >= 1975 & AR <= 1986) %>% group_by(LopNr) %>% slice(1) %>% mutate(cause_of_death = "ht") %>% select(LopNr, cause_of_death) %>% ungroup()
+
+HT2 <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^40[1-5]", .)) & !grepl("^40[1-5]", ULORSAK) & AR >= 1987 & AR <= 1996) %>% group_by(LopNr) %>% slice(1) %>% mutate(cause_of_death = "ht") %>% select(LopNr, cause_of_death) %>% ungroup()
+
+HT3 <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^I1[0-5]", .)) & !grepl("^I1[0-5]", ULORSAK) & AR >= 1997 & AR <= 2023) %>% group_by(LopNr) %>% slice(1) %>% mutate(cause_of_death = "ht") %>% select(LopNr, cause_of_death) %>% ungroup()
+
+HT <- bind_rows(HT1, HT2, HT3)
+rm(HT1, HT2, HT3)
+
+
+
+
+
+
+
+
+
+
+
+
 HD1 <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^39|^40|^41|^42|^43|^44|^45[0-8]", .)) & !grepl("^39|^40|^41|^42|^43|^44|^45[0-8]", ULORSAK) & AR >= 1975 & AR < 1986) %>% group_by(LopNr) %>% slice(1) %>% ungroup()
 
 HD2 <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^39|^40|^41|^42|^43|^44|^45", .)) & !grepl("^39|^40|^41|^42|^43|^44|^45", ULORSAK) & AR >= 1987 & AR < 1996) %>% group_by(LopNr) %>% slice(1) %>% ungroup()
