@@ -1,3 +1,42 @@
+## Ischemic heart disease
+IHD <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^41[0-4]|^I2[0-5]", .)) & !grepl("^41[0-4]|^I2[0-5]", ULORSAK) & AR >= 1975 & AR <= 2023) %>% group_by(LopNr) %>% slice(1) %>% mutate(cause_of_death = "IHD") %>% select(LopNr, cause_of_death) %>% ungroup()
+
+
+## Diseases of the pulmonary circulation
+pulm_circ1 <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^426|^450", .)) & !grepl("^426|^450", ULORSAK) & AR >= 1975 & AR <= 1986) %>% group_by(LopNr) %>% slice(1) %>% mutate(cause_of_death = "pulm_circ") %>% select(LopNr, cause_of_death) %>% ungroup()
+
+pulm_circ2 <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^41[5-7]", .)) & !grepl("^41[5-7]", ULORSAK) & AR >= 1987 & AR <= 1996) %>% group_by(LopNr) %>% slice(1) %>% mutate(cause_of_death = "pulm_circ") %>% select(LopNr, cause_of_death) %>% ungroup()
+
+pulm_circ3 <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^I2[6-8]", .)) & !grepl("^I2[6-8]", ULORSAK) & AR >= 1997 & AR <= 2023) %>% group_by(LopNr) %>% slice(1) %>% mutate(cause_of_death = "pulm_circ") %>% select(LopNr, cause_of_death) %>% ungroup()
+
+pulm_circ <- bind_rows(pulm_circ1, pulm_circ2, pulm_circ3)
+rm(pulm_circ1, pulm_circ2, pulm_circ3)
+
+
+
+pulm_circx <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^426|^450|^41[5-7]|^I2[6-8]", .)) & !grepl("^426|^450|^41[5-7]|^I2[6-8]", ULORSAK) & AR >= 1975 & AR <= 2023) %>% group_by(LopNr) %>% slice(1) %>% mutate(cause_of_death = "pulm_circ") %>% select(LopNr, cause_of_death) %>% ungroup()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 HTx <- d1 %>% filter(if_any(MORSAK1:MORSAK41, ~ grepl("^40[0-5]|^I1[0-5]", .)) & !grepl("^40[0-5]|^I1[0-5]", ULORSAK) & AR >= 1975 & AR <= 2023) %>% group_by(LopNr) %>% slice(1) %>% mutate(cause_of_death = "ht") %>% select(LopNr, cause_of_death) %>% ungroup()
 
