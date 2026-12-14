@@ -1,3 +1,47 @@
+count_prior_death <- function(Disease) {
+
+  read_parquet(file.path(der, paste0("EVENTS_", Disease, ".parquet"))) %>%
+    inner_join(adsl %>% filter(CV_death_ULORSAK == 0 & !is.na(deathdt)) %>%
+                 select(LopNr, deathdt), by = "LopNr") %>%
+    mutate(diff = as.numeric(deathdt - INDATUM) / 365.25) %>%
+    filter(diff >= 0 & diff <= 5) %>%
+    summarise(Disease = Disease,
+              n = n_distinct(LopNr))
+}
+
+
+CV_5y_priorDeath <- bind_rows(
+  count_prior_death("Heart disease"),
+  count_prior_death("Rheumatic heart diseases"),
+  count_prior_death("Hypertension"),
+  count_prior_death("Ischemic Heart Disease"),
+  count_prior_death("Diseases of pulmonary circulation"),
+  count_prior_death("Pericardial disease"),
+  count_prior_death("Endocarditis_Valvular disease"),
+  count_prior_death("Myocarditis"),
+  count_prior_death("Cardiomyopathy"),
+  count_prior_death("Arrhythmias"),
+  count_prior_death("Heart Failure"),
+  count_prior_death("Other heart diseases"),
+  count_prior_death("Cerebrovascular disease"),
+  count_prior_death("Diseases of arteries and arterioles"),
+  count_prior_death("Diseases of veins and lymphatics"),
+  count_prior_death("Other disorders of the circulatory system")
+) %>% arrange(desc(n))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 ## Overall cardiovascular disease
 get_disease(Disease = "Heart disease", ICD8 = "^39|^40|^41|^42|^43|^44|^45[0-8]", ICD9 = "^39|^40|^41|^42|^43|^44|^45", ICD10 = "^I")
