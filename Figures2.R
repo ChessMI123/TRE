@@ -1,3 +1,29 @@
+
+
+n_CV_5y_priorDeath <- lapply(CV_5y_priorDeath$Disease, function(Disease) {
+
+  read_parquet(file.path(der, paste0("EVENTS_", Disease, ".parquet"))) %>%
+    inner_join(adsl %>%
+                 filter(CV_death_ULORSAK == 1 & !is.na(deathdt)) %>%
+                 select(LopNr, deathdt), by = "LopNr") %>%
+    mutate(diff = as.numeric(deathdt - INDATUM) / 365.25) %>%
+    filter(diff >= 0 & diff <= 5) %>%
+    select(LopNr)
+
+}) %>%
+  bind_rows() %>%
+  summarise(n = n_distinct(LopNr)) %>%
+  pull(n)
+
+
+
+
+
+
+
+
+
+
 look <- adsl %>%
   filter(CV_death_ULORSAK == 1 & !is.na(deathdt)) %>%
   select(LopNr, CV_dia_validation_5y) %>%
