@@ -1,3 +1,42 @@
+###############################################################################
+# CASES
+###############################################################################
+
+cases <- copy(STUDY_GROUPS)
+
+cases <- cases[!is.na(Baseline_date)]
+
+# Require survival beyond MACE
+cases <- cases[is.na(Death_dt) | Death_dt > Baseline_date]
+
+# Calculate age and calendar year at MACE
+cases[, Year_MACE := as.integer(format(Baseline_date, "%Y"))]
+cases[, Age_MACE := Year_MACE - B_Year]
+
+# Remove missing matching variables
+cases <- cases[complete.cases(Sex, Age_MACE, Year_MACE)]
+
+cases <- unique(cases, by = "LopNr")
+
+# Create matched set identifier
+cases[, set := .I]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 arrow::write_parquet(excl_downs_syndome, file.path(der, "excl_downs_syndome.parquet"))
 
 excl_downs_syndome <- read.csv(
