@@ -23,17 +23,90 @@ cases[, set := .I]
 
 
 
+###############################################################################
+# CREATE STRATA = SEX x AGE_MACE x YEAR_MACE
+###############################################################################
+
+setkey(controls, Sex, Age_MACE, Year_MACE)
+
+strata <- controls[, .(start = .I[1L], n = .N),
+                   by = .(Sex, Age_MACE, Year_MACE)]
+
+cases <- strata[cases, on = .(Sex, Age_MACE, Year_MACE)]
+
+cases[is.na(n), n := 0L]
+
+
+###############################################################################
+# MATCHING
+###############################################################################
+
+sel <- data.table(set = integer(),
+                  row = integer())
+
+used <- rep(FALSE, nrow(controls))
+
+for (i in sample.int(nrow(cases))) {
+
+  if (cases$n[i] == 0L) next
+
+  rows <- seq.int(cases$start[i], length.out = cases$n[i])
+
+  # Exclude already selected controls
+  rows <- rows[!used[rows]]
+
+  if (length(rows) < k) next
+
+  selected <- rows[sample.int(length(rows), k)]
+
+  sel <- rbind(sel, data.table(set = cases$set[i],
+                             row = selected))
+
+  used[selected] <- TRUE
+}
+
+
+###############################################################################
+# FINAL MATCHED POPULATION
+###############################################################################
+
+matched_cases <- cases[set %in% sel$set]
+
+matched_controls <- controls[sel$row]
+matched_controls[, set := sel$set]
+
+matched_cases[, risk_group := 1L]
+matched_controls[, risk_group := 0L]
+
+matched_cases[, c("start", "n") := NULL]
+
+matched <- rbindlist(list(matched_cases, matched_controls),
+                     use.names = TRUE, fill = TRUE)
+
+setorder(matched, set, -risk_group)
 
 
 
+# Number of cases and controls
+table(matched$risk_group)
 
+# Number of individuals per matched set
+table(matched[, .N, by = set]$N)
 
+# Unmatched cases
+unmatched <- cases[!set %in% sel$set]
 
+nrow(unmatched)
 
+# Check duplicated individuals
+anyDuplicated(matched$LopNr)
 
-
-
-
+# Validate matching criteria
+matched[, .(
+  Sex_match  = uniqueN(Sex) == 1,
+  Age_match  = uniqueN(Age_MACE) == 1,
+  Year_match = uniqueN(Year_MACE) == 1
+), by = set]
 
 
 
