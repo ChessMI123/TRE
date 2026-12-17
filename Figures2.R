@@ -1,3 +1,9 @@
+arrow::write_parquet(excl_downs_syndome, file.path(der, "excl_downs_syndome.parquet"))
+
+excl_downs_syndome <- read.csv(
+  "/safe/data/APNC/SCARLET Riskfactors/Data/Derived/excl_downs_syndome.csv"
+)
+
 parquet_get_dia_events <-   function(REG="SV",Name="MI",ICD_string = "^I21|^I22",ICD_exclude=NULL, position = 1,Year_min=1996,Year_max=Inf){
   print(paste0(Name,": ",REG,": ", ICD_string))
   file_name <-
