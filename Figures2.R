@@ -1,3 +1,12 @@
+# Priority of death dates:
+# 1. Valid original date in death
+# 2. Valid original date in death_avi
+# 3. Valid date in SwedeHF
+# 4. Imputed date using format_DODSDAT()
+
+
+
+
 all_cause_death <- bind_rows(
   death %>% select(LopNr, DODSDAT, aterpnr),
   death_avi %>% select(LopNr, DODSDAT, aterpnr)
