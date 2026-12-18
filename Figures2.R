@@ -1,3 +1,13 @@
+check <- death %>%
+  filter(is.na(ymd(DODSDAT, quiet = TRUE))) %>%
+  anti_join(death_avi, by = "LopNr") %>%
+  select(LopNr, DODSDAT)
+
+check
+
+
+
+
 all_cause_death <- all_cause_death %>%
   mutate(aterpnr_death = if_else(
     LopNr %in% c(70474, 199679, 201485, 202246, 210478, 420163, 626109),
