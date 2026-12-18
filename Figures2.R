@@ -1,3 +1,33 @@
+all_cause_death <- bind_rows(
+  death %>% select(LopNr, DODSDAT, aterpnr),
+  death_avi %>% select(LopNr, DODSDAT, aterpnr)
+) %>%
+  left_join(
+    SwedeHF %>% select(LopNr, DODSDAT_SwedeHF = DODSDAT),
+    by = "LopNr"
+  ) %>%
+  mutate(
+    deathdt_raw = ymd(DODSDAT, quiet = TRUE),
+    deathdt_SwedeHF = ymd(DODSDAT_SwedeHF, quiet = TRUE)
+  ) %>%
+  arrange(is.na(deathdt_raw)) %>%
+  mutate(
+    deathdt = coalesce(
+      deathdt_raw,
+      deathdt_SwedeHF,
+      format_DODSDAT(DODSDAT)
+    )
+  ) %>%
+  filter(!is.na(deathdt)) %>%
+  distinct(LopNr, .keep_all = TRUE) %>%
+  select(LopNr, deathdt, aterpnr)
+
+
+
+
+
+
+
 check %>%
   inner_join(
     SwedeHF %>% select(LopNr, DODSDAT),
