@@ -1,3 +1,13 @@
+check %>%
+  inner_join(
+    SwedeHF %>% select(LopNr, DODSDAT),
+    by = "LopNr",
+    suffix = c("_death", "_SwedeHF")
+  ) %>%
+  filter(!is.na(DODSDAT_SwedeHF))
+
+
+
 check <- death %>%
   filter(is.na(ymd(DODSDAT, quiet = TRUE))) %>%
   anti_join(death_avi, by = "LopNr") %>%
