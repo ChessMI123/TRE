@@ -1,3 +1,34 @@
+all_cause_death <- bind_rows(
+  death %>% select(LopNr, DODSDAT),
+  death_avi %>% select(LopNr, DODSDAT)
+) %>%
+  summarise(
+    deathdt = coalesce(
+      first(ymd(DODSDAT, quiet = TRUE), na_rm = TRUE),
+      first(format_DODSDAT(DODSDAT), na_rm = TRUE)
+    ),
+    .by = LopNr
+  ) %>%
+  filter(!is.na(deathdt))
+
+
+ymd(c("20230000", "20230500", "202305", "20230512"),
+    quiet = TRUE)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 check <- death %>%
   select(LopNr, DODSDAT) %>%
   inner_join(
