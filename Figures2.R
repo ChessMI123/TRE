@@ -1,3 +1,16 @@
+all_cause_death <- all_cause_death %>%
+  mutate(aterpnr_death = if_else(
+    LopNr %in% c(70474, 199679, 201485, 202246, 210478, 420163, 626109),
+    1, 0
+  ))
+
+
+
+
+
+
+
+
 all_cause_death <- bind_rows(
   death %>% select(LopNr, DODSDAT),
   death_avi %>% select(LopNr, DODSDAT)
