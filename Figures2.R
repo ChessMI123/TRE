@@ -2,22 +2,14 @@ all_cause_death <- bind_rows(
   death %>% select(LopNr, DODSDAT),
   death_avi %>% select(LopNr, DODSDAT)
 ) %>%
-  mutate(deathdt_fmt = format_DODSDAT(DODSDAT)) %>%
-  summarise(
-    deathdt = if (first(LopNr) %in% check$LopNr) {
-      coalesce(
-        first(ymd(DODSDAT, quiet = TRUE), na_rm = TRUE),
-        first(deathdt_fmt, na_rm = TRUE)
-      )
-    } else {
-      first(deathdt_fmt, na_rm = TRUE)
-    },
-    .by = LopNr
+  mutate(
+    deathdt_raw = ymd(DODSDAT, quiet = TRUE),
+    deathdt = format_DODSDAT(DODSDAT)
   ) %>%
-  filter(!is.na(deathdt))
-
-
-
+  filter(!is.na(deathdt)) %>%
+  arrange(is.na(deathdt_raw)) %>%
+  distinct(LopNr, .keep_all = TRUE) %>%
+  select(LopNr, deathdt)
 
 
 
