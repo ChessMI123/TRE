@@ -1,3 +1,104 @@
+check <- death %>%
+  select(LopNr, DODSDAT) %>%
+  inner_join(
+    death_avi %>% select(LopNr, DODSDAT),
+    by = "LopNr",
+    suffix = c("_death", "_avi")
+  ) %>%
+  filter(DODSDAT_death != DODSDAT_avi) %>%
+  arrange(LopNr)
+
+check
+
+death <- open_dataset(file.path(parquet,"ut_r_dors_34759_2025.parquet")) %>% collect() 
+
+death_avi <- open_dataset(file.path(parquet,"ut_r_dors_avi_34759_2025.parquet")) %>% collect() 
+
+
+
+
+
+
+
+# Convert DODSDAT to Date, replacing unknown month/day with 01.
+format_DODSDAT <- function(x) {
+  x <- as.character(x)
+  x <- trimws(x)
+
+  date_string <- case_when(
+    nchar(x) == 8 & substr(x, 5, 8) == "0000" ~ paste0(substr(x, 1, 4), "0101"),
+    nchar(x) == 8 & substr(x, 7, 8) == "00" ~ paste0(substr(x, 1, 6), "01"),
+    nchar(x) == 6 & substr(x, 1, 2) %in% c("19", "20") ~ paste0(x, "01"),
+    TRUE ~ x
+  )
+
+  ymd(date_string, quiet = TRUE)
+}
+
+
+
+
+
+
+
+# Main death register
+death <- open_dataset(file.path(parquet,"ut_r_dors_34759_2025.parquet")) %>% collect() %>%
+         rename(LopNr= LopNr_PersonNr) %>%
+         filter(!LopNr %in% c(3225424,2389236,3484010,1403448)) %>% # These are LopNr with wrong death format but correct one in avi
+         mutate(deathdt = format_DODSDAT(DODSDAT))
+
+
+
+# Supplementary death register (AVI)
+death_avi <- open_dataset(file.path(parquet,"ut_r_dors_avi_34759_2025.parquet")) %>% collect() %>%
+             rename(LopNr= LopNr_PersonNr) %>%
+             filter(!LopNr %in% c(456326,87319,238110)) %>% # These are LopNr with wrong death format but correct one in main
+             mutate(deathdt = format_DODSDAT(DODSDAT))
+
+
+# Keep all main-register records; add AVI records only for new patients.
+all_cause_death <- bind_rows(
+  death %>% select(LopNr, DODSDAT, deathdt),
+  death_avi %>% anti_join(death, by = "LopNr") %>% select(LopNr, DODSDAT, deathdt)
+)
+
+# Retain first recorded death on or after 2000-01-01 for each patient.
+all_cause_death <- all_cause_death %>%
+  filter(!is.na(deathdt), deathdt >= as.Date("2018-01-01")) %>%
+  arrange(LopNr, deathdt) %>%
+  group_by(LopNr) %>%
+  slice(1) %>%
+  ungroup() %>%
+  select(LopNr,deathdt)
+
+all_cause_death %>% write_parquet(file.path(der,"all_cause_death.parquet"))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ###############################################################################
 # CASES
 ###############################################################################
