@@ -2,6 +2,8 @@ get_disease_all(Disease = "Other_cancer", ICD10 = "^C",
                 ICD10_excl = "^C91|^C50|^C921|^C1[6-8]|^C64|^C34|^C254|^C73|^C659|^C669|^C67|^C680|^C688|^C689")
 
 
+attr(adsl$bl_Other_cancer, "label") <- "Other cancers"
+
 
 
 
