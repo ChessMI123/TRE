@@ -1,3 +1,27 @@
+cancer_vars <- c(
+  "bl_ALL",
+  "bl_Breast_cancer",
+  "bl_CML",
+  "bl_GIST",
+  "bl_Kidney_cancer",
+  "bl_Lung_cancer",
+  "bl_pNET",
+  "bl_Thyroid_cancer",
+  "bl_Urothelial_cancer"
+)
+
+FAS <- FAS %>%
+  mutate(
+    n_cancers = rowSums(across(all_of(cancer_vars), ~ . == "Yes"),
+                       na.rm = TRUE)
+  )
+
+
+
+
+
+
+
 # Priority of death dates:
 # 1. Valid original date in death
 # 2. Valid original date in death_avi
