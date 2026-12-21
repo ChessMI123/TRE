@@ -8,7 +8,9 @@ pval_func <- function(pval) {
 }
 
 
-
+collect() %>%
+{if (!is.null(ICD_CODE_EX)) filter(., !grepl(ICD_CODE_EX, ATC)) else .} %>%
+print_time()
 
 
 
