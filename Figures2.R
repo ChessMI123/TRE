@@ -1,3 +1,112 @@
+rm(list = ls())
+
+library(arrow)
+library(dplyr)
+library(splines)
+
+# Read in data
+advl_aggreg <- open_dataset(
+  "/safe/data/APNC/SCARLET mortality/Data/Derived/advl_aggreg.parquet"
+) %>% collect()
+
+advl_aggreg$CCS_kohort <- relevel(
+  as.factor(advl_aggreg$CCS_kohort), ref = "0"
+)
+
+# Prediction grid
+age <- seq(min(advl_aggreg$age, na.rm = TRUE),
+           max(advl_aggreg$age, na.rm = TRUE),
+           length.out = 200)
+
+# Define fixed knots
+spline_df <- 2
+
+k <- quantile(advl_aggreg$age,
+              probs = seq(0, 1, length.out = spline_df + 1),
+              na.rm = TRUE)
+
+k_inner <- k[-c(1, length(k))]
+k_bound <- k[c(1, length(k))]
+
+# Fit Poisson model with age-varying group effect
+fit <- glm(
+  death ~ ns(age, knots = k_inner,
+             Boundary.knots = k_bound) * CCS_kohort +
+    sex + as.factor(y) + offset(log(N)),
+  family = poisson(),
+  data = advl_aggreg
+)
+
+# Extract relevant coefficients
+coef_names <- c(
+  "CCS_kohort1",
+  grep(":CCS_kohort1$", names(coef(fit)), value = TRUE)
+)
+
+b <- coef(fit)[coef_names]
+V <- vcov(fit)[coef_names, coef_names]
+
+# Function to calculate SIR and 95% CI
+rate_ratio <- function(t) {
+
+  X <- cbind(1, ns(t, knots = k_inner,
+                  Boundary.knots = k_bound))
+
+  logSIR <- as.numeric(X %*% b)
+
+  SE_LOGSIR <- sqrt(rowSums((X %*% V) * X))
+
+  data.frame(
+    age   = t,
+    sir   = exp(logSIR),
+    lower = exp(logSIR - qnorm(0.975) * SE_LOGSIR),
+    upper = exp(logSIR + qnorm(0.975) * SE_LOGSIR)
+  )
+}
+
+SIR_df <- rate_ratio(age)
+
+# Save data to make the plot in SAS
+writexl::write_xlsx(
+  x = SIR_df,
+  path = "/safe/data/APNC/SCARLET mortality/Data/Results/SIRspline.xlsx"
+)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 # Calculate for all exposures
 ARR_table <- map_dfr(
