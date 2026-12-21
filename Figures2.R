@@ -12,7 +12,9 @@ collect() %>%
 {if (!is.null(ICD_CODE_EX)) filter(., !grepl(ICD_CODE_EX, ATC)) else .} %>%
 print_time()
 
-
+message(paste("Started creating data for", NAME,
+              "with ICD_CODE:", ICD_CODE,
+              if (!is.null(ICD_CODE_EX)) paste("excluding:", ICD_CODE_EX) else ""))
 
 
 
