@@ -1,3 +1,28 @@
+pval_func <- function(pval) {
+  case_when(
+    is.na(pval)  ~ "",
+    pval > 0.1   ~ sprintf("%.2f", pval),
+    pval >= 0.001 ~ sprintf("%.3f", pval),
+    TRUE         ~ "<0.001"
+  )
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 rm(list = ls())
 
 library(arrow)
