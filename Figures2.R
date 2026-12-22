@@ -1,3 +1,27 @@
+# Convert to Date, replacing unknown month/day with 01.
+format_date <- function(x) {
+  x <- as.character(x)
+  x <- trimws(x)
+
+  date_string <- case_when(
+    nchar(x) == 8 & substr(x, 5, 8) == "0000" ~ paste0(substr(x, 1, 4), "0101"),
+    nchar(x) == 8 & substr(x, 7, 8) == "00"   ~ paste0(substr(x, 1, 6), "01"),
+    nchar(x) == 6 & substr(x, 1, 2) %in% c("19", "20") ~ paste0(x, "01"),
+    TRUE ~ x
+  )
+
+  ymd(date_string, quiet = TRUE)
+}
+
+
+
+
+
+
+
+
+
+
 par_ad %>%
   select(DatFranAdMor, DatFranAdFar, DatTillAdMor, DatTillAdFar) %>%
   pivot_longer(everything(), names_to = "variable", values_to = "datum") %>%
