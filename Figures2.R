@@ -1,3 +1,14 @@
+par_ad <- par_ad %>%
+  mutate(
+    adoptdt_far      = format_date(DatFranAdFar),
+    adoptdt_mor      = format_date(DatFranAdMor),
+    stop_adoptdt_far = format_date(DatTillAdFar),
+    stop_adoptdt_mor = format_date(DatTillAdMor)
+  )
+
+
+
+
 # Convert to Date, replacing unknown month/day with 01.
 format_date <- function(x) {
   x <- as.character(x)
