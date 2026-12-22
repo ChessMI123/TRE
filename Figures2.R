@@ -1,3 +1,22 @@
+par_ad %>%
+  select(DatFranAdMor, DatFranAdFar, DatTillAdMor, DatTillAdFar) %>%
+  pivot_longer(everything(), names_to = "variable", values_to = "datum") %>%
+  filter(!is.na(datum)) %>%
+  filter(is.na(ymd(datum, quiet = TRUE))) %>%
+  count(variable, datum, sort = TRUE)
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 baseline_1y <- function(data, Name) {
 
