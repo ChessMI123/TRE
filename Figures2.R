@@ -25,8 +25,37 @@ ctrl_parents <- ctrl_parents %>%
   )
 
 
-
-
+parents_yearly <- ctrl_parents %>%
+  mutate(
+    across(starts_with(c("adoptdt", "deathdt")), year),
+    birth_year = Fodelsor
+  ) %>%
+  pivot_longer(
+    cols = c(birth_year, starts_with(c("adoptdt", "deathdt"))),
+    values_to = "Year",
+    values_drop_na = TRUE
+  ) %>%
+  select(LopNr, Year) %>%
+  distinct() %>%
+  left_join(ctrl_parents, by = "LopNr") %>%
+  filter(Year >= Fodelsor) %>%
+  mutate(
+    Mother = case_when(
+      Year >= year(adoptdt_mor) & Year >= year(deathdt_AdMor) ~ NA,
+      Year >= year(adoptdt_mor) ~ LopNr_AdMor,
+      Year >= year(deathdt_Mor) ~ NA,
+      TRUE ~ LopNr_Mor
+    ),
+    Father = case_when(
+      Year >= year(adoptdt_far) & Year >= year(deathdt_AdFar) ~ NA,
+      Year >= year(adoptdt_far) ~ LopNr_AdFar,
+      Year >= year(deathdt_Far) ~ NA,
+      TRUE ~ LopNr_Far
+    )
+  ) %>%
+  select(LopNr, Year, Mother, Father) %>%
+  distinct() %>%
+  arrange(LopNr, Year)
 
 
 
