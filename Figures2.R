@@ -1,3 +1,16 @@
+left_join(read_parquet(file.path(der, "FirstTimeOutcome_MACE.parquet")) %>%
+            select(LopNr, INDATUM_MACE),
+          by = "LopNr") %>%
+mutate(baseline = if_else(
+  INDATUM_MACE >= pmax(diadt %m+% years(5), ymd("1990-01-01")),
+  INDATUM_MACE,
+  as.Date(NA)
+)) %>%
+filter(!is.na(baseline))
+
+
+
+
 death <- read_parquet(file.path(der, "all_cause_death.parquet")) %>%
   select(LopNr, deathdt) %>%
   distinct()
