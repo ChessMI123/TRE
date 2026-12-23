@@ -1,3 +1,53 @@
+death <- read_parquet(file.path(der, "all_cause_death.parquet")) %>%
+  select(LopNr, deathdt) %>%
+  distinct()
+
+ctrl_parents <- ctrl_parents %>%
+  left_join(
+    death %>% rename(deathdt_Far = deathdt),
+    by = c("LopNr_Far" = "LopNr"),
+    na_matches = "never"
+  ) %>%
+  left_join(
+    death %>% rename(deathdt_Mor = deathdt),
+    by = c("LopNr_Mor" = "LopNr"),
+    na_matches = "never"
+  ) %>%
+  left_join(
+    death %>% rename(deathdt_AdFar = deathdt),
+    by = c("LopNr_AdFar" = "LopNr"),
+    na_matches = "never"
+  ) %>%
+  left_join(
+    death %>% rename(deathdt_AdMor = deathdt),
+    by = c("LopNr_AdMor" = "LopNr"),
+    na_matches = "never"
+  )
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 par_ad <- par_ad %>%
   mutate(
     adoptdt_far      = format_date(DatFranAdFar),
