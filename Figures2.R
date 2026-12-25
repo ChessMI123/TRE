@@ -1,3 +1,10 @@
+check <- all_cause_death %>%
+  filter(!is.na(AR), AR != year(deathdt)) %>%
+  select(LopNr, AR, deathdt, ULORSAK, aterpnr_death)
+
+
+
+
 check <- death %>%
   select(LopNr, DODSDAT_death = DODSDAT) %>%
   inner_join(
