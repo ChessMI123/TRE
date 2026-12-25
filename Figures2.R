@@ -1,3 +1,58 @@
+check_TPR <- bind_rows(
+  death %>% select(LopNr, DODSDAT),
+  death_avi %>% select(LopNr, DODSDAT)
+) %>%
+  left_join(SwedeHF, by = "LopNr") %>%
+  left_join(TPR %>% select(LopNr, DODSDAT_TPR), by = "LopNr") %>%
+  mutate(
+    deathdt_raw     = ymd(DODSDAT, quiet = TRUE),
+    deathdt_SwedeHF = ymd(DODSDAT_SwedeHF, quiet = TRUE),
+    deathdt_TPR     = ymd(DODSDAT_TPR, quiet = TRUE)
+  ) %>%
+  group_by(LopNr) %>%
+  filter(
+    all(is.na(deathdt_raw)),
+    all(is.na(deathdt_SwedeHF)),
+    any(!is.na(deathdt_TPR))
+  ) %>%
+  ungroup()
+
+
+
+n_distinct(check_TPR$LopNr)
+
+
+
+check_TPR %>%
+  select(LopNr, DODSDAT, DODSDAT_TPR) %>%
+  distinct() %>%
+  arrange(LopNr) %>%
+  View()
+
+
+
+
+check_TPR %>%
+  mutate(
+    deathdt_imputed = format_date(DODSDAT),
+    diff_days = as.numeric(deathdt_TPR - deathdt_imputed)
+  ) %>%
+  select(LopNr, DODSDAT, DODSDAT_TPR,
+         deathdt_imputed, deathdt_TPR, diff_days) %>%
+  distinct() %>%
+  arrange(LopNr) %>%
+  View()
+
+
+
+
+
+
+
+
+
+
+
 left_join(read_parquet(file.path(der, "FirstTimeOutcome_MACE.parquet")) %>%
             select(LopNr, INDATUM_MACE),
           by = "LopNr") %>%
