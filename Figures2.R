@@ -1,3 +1,16 @@
+# For many individuals with aterpnr == 1, two death records exist:
+# one from the 1900s and one from the 2000s.
+# Prioritize the most recent death record, as these individuals are
+# included in most studies despite having aterpnr == 1.
+
+death <- death %>%
+  arrange(LopNr, desc(DODSDAT)) %>%
+  distinct(LopNr, .keep_all = TRUE)
+
+
+
+
+
 c(10157655, 4253133, 5511586, 11908486, 6210840,
   5378186, 1418175, 8143590, 1399698, 1425571,
   920034, 1505741, 13762723, 9792641, 2943699,
