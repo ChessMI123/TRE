@@ -1,3 +1,15 @@
+# Add underlying cause of death from the latest death record
+all_cause_death <- all_cause_death %>%
+  left_join(
+    death %>%
+      arrange(LopNr, desc(DODSDAT)) %>%
+      distinct(LopNr, .keep_all = TRUE) %>%
+      select(LopNr, AR, ULORSAK),
+    by = "LopNr"
+  )
+
+
+
 check <- all_cause_death %>%
   filter(!is.na(AR), AR != year(deathdt)) %>%
   select(LopNr, AR, deathdt, ULORSAK, aterpnr_death)
