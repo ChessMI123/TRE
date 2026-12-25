@@ -1,3 +1,9 @@
+# Add underlying cause of death
+all_cause_death <- all_cause_death %>%
+  left_join(death %>% select(LopNr, ULORSAK), by = "LopNr")
+
+
+
 # For many individuals with aterpnr == 1, two death records exist:
 # one from the 1900s and one from the 2000s.
 # Prioritize the most recent death record, as these individuals are
