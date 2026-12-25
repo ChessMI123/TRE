@@ -1,3 +1,14 @@
+check <- death %>%
+  select(LopNr, DODSDAT_death = DODSDAT) %>%
+  inner_join(
+    death_avi %>% select(LopNr, DODSDAT_death_avi = DODSDAT),
+    by = "LopNr"
+  ) %>%
+  filter(DODSDAT_death != DODSDAT_death_avi)
+
+
+
+
 # Add underlying cause of death
 all_cause_death <- all_cause_death %>%
   left_join(death %>% select(LopNr, ULORSAK), by = "LopNr")
