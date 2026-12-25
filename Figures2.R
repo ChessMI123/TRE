@@ -1,3 +1,18 @@
+# * For many individuals with aterpnr == 1, two death records exist:
+# one from the 1900s and one from the 2000s.
+# Within each priority level, the most recent death date is preferred,
+# as these individuals are included in most studies despite aterpnr == 1.
+
+# ** AR could be obtained directly from the death register. However,
+# for a few individuals with aterpnr == 1, the registered year does not
+# correspond to the derived death date. Therefore, AR is derived from
+# deathdt to ensure consistency. ULORSAK may also be incorrect for
+# these individuals and should be interpreted with caution.
+
+
+
+
+
 # Add underlying cause of death from the latest death record
 all_cause_death <- all_cause_death %>%
   left_join(
