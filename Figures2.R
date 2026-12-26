@@ -1,3 +1,27 @@
+
+adsl3 <- adsl2 %>%
+  left_join(
+    mace,
+    by = join_by(LopNr, closest(baseline < INDATUM_MACE)),
+    multiple = "first"
+  )
+
+
+adsl3 <- adsl2 %>%
+  left_join(
+    mace,
+    by = join_by(LopNr, baseline < INDATUM_MACE)
+  ) %>%
+  distinct(LopNr, .keep_all = TRUE)
+
+
+
+
+
+
+
+
+
 # * For many individuals with aterpnr == 1, two death records exist:
 # one from the 1900s and one from the 2000s.
 # Within each priority level, the most recent death date is preferred,
