@@ -1,3 +1,9 @@
+check <- adsl3 %>%
+  filter(deathdt == INDATUM_MACE, Diagnose_MACE != "CV death") %>%
+  select(LopNr, baseline, deathdt, INDATUM_MACE, Diagnose_MACE)
+
+
+
 
 adsl3 <- adsl2 %>%
   left_join(
