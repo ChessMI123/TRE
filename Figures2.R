@@ -1,3 +1,12 @@
+# Remove individuals with childhood cancer
+TPR <- TPR[!CCS, on = "LopNr"]
+
+# Exclude potential controls with re-used PIN
+TPR <- TPR[aterpnr == 0]
+
+
+
+
 secondary_mace <- mace %>%
   left_join(adsl2 %>% select(LopNr, baseline, Diagnose),
             by = join_by(LopNr, INDATUM_MACE > baseline)) %>%
