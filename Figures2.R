@@ -1,3 +1,15 @@
+# Exclude emigration before MACE
+mig <- as.data.table(read_parquet(file.path(der, "emigrations.parquet")))
+
+TPR <- TPR[!mig, on = .(LopNr, INDATUM_MACE > migdate)]
+
+# Exclude CVD before MACE
+CVD <- as.data.table(read_parquet(file.path(der, "FirstTimeOutcome_CVD.parquet")))
+
+TPR <- TPR[!CVD, on = .(LopNr, INDATUM_MACE > INDATUM_CVD)]
+
+
+
 # Exclude Down syndrome, tuberous sclerosis and neurofibromatosis
 excl_com <- unique(rbindlist(list(
   read_parquet(file.path(der, "excl_downs_syndome.parquet"), col_select = "LopNr"),
