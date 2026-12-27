@@ -1,3 +1,7 @@
+adsl3[adsl3$LopNr == 11434109, c("INDATUM_MACE", "Diagnose_MACE")] <- NA
+
+
+
 check <- adsl3 %>%
   filter(deathdt == INDATUM_MACE, Diagnose_MACE != "CV death") %>%
   select(LopNr, baseline, deathdt, INDATUM_MACE, Diagnose_MACE)
