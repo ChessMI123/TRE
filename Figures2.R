@@ -1,3 +1,46 @@
+time_to_event_comprisk <- function(data, event) {
+
+  ind_col   <- paste0("INDATUM_", event)
+  event_col <- paste0(event, "comprisk")
+  years_col <- paste0(event, "compriskyrs")
+
+  data %>%
+    mutate(
+      !!event_col := case_when(
+        !is.na(.data[[ind_col]]) & .data[[ind_col]] <= cens ~ 1,
+        !is.na(deathdt) & deathdt == cens                 ~ 2,
+        TRUE                                             ~ 0
+      ),
+
+      !!years_col := as.numeric(
+        if_else(.data[[event_col]] == 1, .data[[ind_col]], cens) - baseline
+      ) / 365.25,
+
+      !!event_col := factor(
+        .data[[event_col]],
+        levels = c(0, 1, 2),
+        labels = c("Censored", "Event", "Death")
+      )
+    )
+}
+
+
+
+adsl3 <- adsl3 %>%
+  time_to_event_comprisk("MACE") %>%
+
+
+
+
+
+
+
+
+
+
+
+
+
 adsl3[adsl3$LopNr == 11434109, c("INDATUM_MACE", "Diagnose_MACE")] <- NA
 
 
