@@ -1,3 +1,15 @@
+secondary_mace <- mace %>%
+  left_join(adsl2 %>% select(LopNr, baseline, Diagnose),
+            by = join_by(LopNr, INDATUM_MACE > baseline)) %>%
+  filter(Diagnose_MACE != Diagnose) %>%
+  distinct(LopNr, .keep_all = TRUE) %>%
+  select(LopNr, INDATUM_MACE, Diagnose_MACE)
+
+adsl3 <- adsl2 %>%
+  left_join(secondary_mace, by = "LopNr")
+
+
+
 time_to_event_comprisk <- function(data, event) {
 
   ind_col   <- paste0("INDATUM_", event)
