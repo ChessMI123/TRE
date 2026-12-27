@@ -1,3 +1,31 @@
+###############################################################################
+# CASES
+###############################################################################
+
+cases <- copy(FAS)
+
+# Calculate age and calendar year at MACE
+cases[, Year_MACE := year(baseline)]
+cases[, Age_MACE := Year_MACE - year(FODDAT)]
+
+# Remove missing matching variables
+cases <- cases[complete.cases(Sex, Age_MACE, Year_MACE)]
+
+# Create matched set identifier
+cases[, set := .I]
+
+
+
+
+
+
+
+
+
+
+
+
+
 # Exclude emigration before MACE
 mig <- as.data.table(read_parquet(file.path(der, "emigrations.parquet")))
 
