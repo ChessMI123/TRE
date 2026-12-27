@@ -1,3 +1,15 @@
+# Exclude Down syndrome, tuberous sclerosis and neurofibromatosis
+excl_com <- unique(rbindlist(list(
+  read_parquet(file.path(der, "excl_downs_syndome.parquet"), col_select = "LopNr"),
+  read_parquet(file.path(der, "excl_Tub_sclerosis.parquet"), col_select = "LopNr"),
+  read_parquet(file.path(der, "excl_Neurofibromatosis.parquet"), col_select = "LopNr")
+)))
+
+TPR <- TPR[!excl_com, on = "LopNr"]
+
+
+
+
 # Remove individuals with childhood cancer
 TPR <- TPR[!CCS, on = "LopNr"]
 
