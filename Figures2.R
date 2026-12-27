@@ -1,3 +1,24 @@
+
+cases <- FAS[, .(LopNr, Sex, baseline,
+                 B_Year = as.integer(substr(FODDAT, 1, 4)))]
+
+cases[, Year_MACE := year(baseline)]
+cases[, Age_MACE := Year_MACE - B_Year]
+
+cases <- cases[complete.cases(Sex, Age_MACE, Year_MACE)]
+
+cases[, set := .I]
+
+
+
+
+
+
+
+
+
+
+
 ###############################################################################
 # CASES
 ###############################################################################
